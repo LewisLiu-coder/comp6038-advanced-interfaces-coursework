@@ -1,0 +1,31 @@
+# Keep text line endings consistent across macOS, Windows, and Linux.
+# Automatic detection preserves binary Unity .asset files.
+* text=auto eol=lf
+
+# Unity scene, prefab, and metadata files use text serialization.
+*.unity text eol=lf
+*.prefab text eol=lf
+*.meta text eol=lf
+
+# Windows command scripts require Windows line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary media must not undergo text conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.tga binary
+*.psd binary
+*.exr binary
+*.fbx binary
+*.glb binary
+*.blend binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.mp4 binary
+*.pdf binary
+*.zip binary
+*.unitypackage binary
