@@ -25,7 +25,7 @@ The project version is recorded in [ProjectVersion.txt](TalkToTheRoom/ProjectSet
 2. In GitHub Desktop, select **File > Clone Repository > URL**.
 3. Paste the repository URL below.
 4. Choose a local folder outside a cloud-synchronised folder such as OneDrive or iCloud Drive, then select **Clone**.
-5. Start on **main**. When returning to an existing clone, use **Fetch origin**, then **Pull origin** if it appears.
+5. Start on **main**. Before editing the project, follow the handover and update steps in section 6.
 
 ```text
 https://github.com/LewisLiu-coder/comp6038-advanced-interfaces-coursework.git
@@ -72,18 +72,36 @@ Members writing C# can use Visual Studio Code with Microsoft's **Unity** extensi
 
 In Unity, open **Unity > Settings/Preferences** on macOS or **Edit > Preferences** on Windows. Under **External Tools**, choose **Visual Studio Code** as the external script editor. Open a C# script from Unity to check the connection. Follow [Microsoft's Unity setup guide](https://code.visualstudio.com/docs/other/unity) if additional .NET components are requested.
 
-## 6. Share changes with the team
+## 6. Work in turns on main
 
-Use the following workflow for development:
+During the initial project-building stage, work directly on **main** and hand the project from one member to the next. **One person at a time edits and uploads the shared repository**, including scenes, scripts, documentation, and project settings. Others can prepare research, designs, and test cases alongside this work.
 
-1. Save your work and close Unity before switching branches or pulling changes to scenes and project settings. Commit existing work on its current branch first.
-2. Switch to **main**, fetch, and pull any updates.
-3. Create a branch for one task, such as `feature/basic-room` or `docs/setup-notes`.
-4. Open Unity, make the change, and check the affected scene or function.
-5. In GitHub Desktop, review the changed files, write a clear commit summary, and commit to your task branch.
-6. Select **Publish branch** or **Push origin**, then open a pull request into **main**. Describe what changed and how you checked it. Ask another member to review it before merging.
+This is our current workflow. Task branches and pull requests can be introduced later if the team agrees to develop modules in parallel.
 
-Coordinate before editing the same scene or prefab. Move and rename assets inside Unity so their `.meta` files stay linked. Commit relevant `.meta` files together with their assets. Review changes to packages and project settings with the team.
+**Before starting your turn**
+
+1. Tell the group what you plan to work on. Confirm that the previous person has finished, pushed their changes, and handed the project over to you.
+2. Save your work and close Unity before updating the project. If you have uncommitted changes from an earlier session, discuss them with the group before switching versions or discarding anything.
+3. In GitHub Desktop, select the shared repository and confirm that **Current Branch** is **main**.
+4. Click **Fetch origin**, then **Pull origin** if it appears. Wait for the update to finish.
+5. Open **TalkToTheRoom** in Unity and continue from the latest shared version.
+
+**Before finishing your turn**
+
+1. Stop Play mode and save your scenes and scripts. Test the affected scene or function and check the Console for errors.
+2. In GitHub Desktop, review the changed files. Enter a clear summary, such as `Add basic room layout and camera`.
+3. Click **Commit to main**, then **Push origin**. Wait for the upload to finish successfully.
+4. Send the group a handover message stating what is complete, what you tested, what remains or is broken, and who will continue next.
+
+**Commit saves a version on your own computer. Push uploads it for the group.** Keep your turn until the upload succeeds and the handover is agreed. The next person then follows the starting steps above. A partly completed task can be handed over, provided its current state and remaining work are clear.
+
+Example handover:
+
+> I have pushed the latest changes to main. The floor, walls, and camera are complete, and the scene runs without red Console errors. Furniture placement is still unfinished. Amin will continue next and should pull main before opening Unity.
+
+**Daily workflow: Agree the handover > Pull main > Develop > Save and test > Commit > Push > Update the group.**
+
+Move and rename assets inside Unity so their `.meta` files stay linked. Commit relevant `.meta` files together with their assets. Review changes to packages and project settings with the team.
 
 The repository's `.gitignore` excludes local caches, build output, and `.env` files. Its `.gitattributes` keeps text line endings consistent across operating systems. Keep API keys and personal credentials out of commits. Large model assets and Git LFS setup should be agreed before those assets are added.
 
@@ -97,6 +115,7 @@ The repository's `.gitignore` excludes local caches, build output, and `.env` fi
 | Package downloads fail | Check the internet connection and the first Package Manager or Console error. Share the error with the team before changing package versions. |
 | Scene has pink materials | Confirm the correct Editor version and that package restoration completed, including the Universal Render Pipeline package. |
 | Many unexpected files appear in GitHub Desktop | Confirm you are using the shared repository and its `.gitignore`. Inspect the file list before committing. |
+| Push is rejected or a merge conflict appears | Pause the handover and coordinate with the previous editor. Ask for help resolving the changes; do not force-push or discard someone else's work. |
 | Play mode is blocked | Read the first red Console error. Share its full message and your Editor version with the team. |
 
 This guide covers the initial Unity environment. Backend, model, API, and device instructions will be added when their implementation is available.
