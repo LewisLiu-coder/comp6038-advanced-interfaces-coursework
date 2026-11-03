@@ -1,0 +1,70 @@
+# Unity project stored in TalkToTheRoom/.
+# Adapted from https://github.com/github/gitignore/blob/main/Unity.gitignore
+
+# Local Unity caches and generated output
+/TalkToTheRoom/.utmp/
+/TalkToTheRoom/[Ll]ibrary/
+/TalkToTheRoom/[Tt]emp/
+/TalkToTheRoom/[Oo]bj/
+/TalkToTheRoom/[Bb]uild/
+/TalkToTheRoom/[Bb]uilds/
+/TalkToTheRoom/[Ll]ogs/
+/TalkToTheRoom/[Uu]ser[Ss]ettings/
+/TalkToTheRoom/[Mm]emory[Cc]aptures/
+/TalkToTheRoom/[Rr]ecordings/
+/TalkToTheRoom/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/TalkToTheRoom/*_BurstDebugInformation_DoNotShip/
+/TalkToTheRoom/UIElementsSchema/
+/TalkToTheRoom/ServerData/
+*.log
+
+# Generated IDE projects and local editor state
+.vs/
+.idea/
+.gradle/
+.consulo/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.DotSettings.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Generated assets, backups, and crash files
+/TalkToTheRoom/[Aa]ssets/Plugins/Editor/JetBrains*
+/TalkToTheRoom/[Aa]ssets/_Recovery/
+/TalkToTheRoom/[Aa]ssets/_Recovery.meta
+/TalkToTheRoom/[Aa]ssets/[Ss]ceneDependencyCache*
+/TalkToTheRoom/[Aa]ssets/**/*.blend1
+/TalkToTheRoom/[Aa]ssets/**/*.blend1.meta
+sysinfo.txt
+mono_crash.*
+.dirstamp
+tmpinst-dir.stamp
+crashlytics-build.properties
+*.apk
+*.aab
+*.obb
+*.app
+
+# macOS files and local API configuration
+.DS_Store
+._*
+.env
+.env.*
+!.env.example
+!.env.sample
