@@ -2,7 +2,7 @@
 
 COMP6038 Advanced Interfaces group project. The planned application compares multimodal LLM scene understanding with object detection and geometric reasoning for spatial questions.
 
-This repository currently contains the initial Unity Universal 3D project. Use this guide to install the shared environment and open the starter scene. Spatial question answering, model services, and headset deployment are not implemented yet.
+The target experience is a fully immersive **virtual room on Apple Vision Pro**, where the user can turn their head to look around. The repository currently contains the Unity Universal 3D starter scene with initial visionOS configuration, an AR Session, and camera head-tracking input bindings. Spatial question answering and model services are still to be developed. Simulator and physical-headset builds have not yet been verified.
 
 ## 1. Install the tools
 
@@ -15,7 +15,9 @@ This repository currently contains the initial Unity Universal 3D project. Use t
 
 Install the exact Editor version through Unity Hub. If it is not listed, use the linked release page and choose its Unity Hub installation option. On Apple Silicon Macs, select the Apple Silicon Editor; on Windows, use the Windows Editor. Keep any additional software versions requested by the team consistent.
 
-For the first check, run the scene inside the Editor. Android build modules and headset software can be added when the deployment target is agreed. No Python environment, model download, or API key is needed to open this starter project.
+For daily development, members can use Windows or macOS and run the scene inside the Editor. Use the school's approved Unity licence with the Pro permissions confirmed for this coursework. The visionOS immersive packages require an appropriate licence; report any activation or package-licence errors to the group. No Python environment, model download, or API key is needed for the starter-scene check.
+
+Yang's Apple Silicon Mac is the build and headset-testing machine. It has the Unity visionOS Build Support module, Xcode 27.2, and visionOS 27.2 SDK and Simulator runtime installed. Windows members can develop shared scenes, assets, UI, and ordinary C# logic; Xcode and the Apple visionOS Simulator run on the Mac. See [Unity's visionOS requirements](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/vision-os).
 
 The project version is recorded in [ProjectVersion.txt](TalkToTheRoom/ProjectSettings/ProjectVersion.txt). Unity packages are recorded in [manifest.json](TalkToTheRoom/Packages/manifest.json) and [packages-lock.json](TalkToTheRoom/Packages/packages-lock.json). Unity restores these packages when the project opens. Do not upgrade the Editor or packages independently; agree changes with the team first.
 
@@ -57,14 +59,15 @@ Add this existing project rather than creating another project from a template. 
 
 ## 4. Check that the starter scene runs
 
-1. In Unity's Project window, open **Assets > Scenes > SampleScene**.
-2. Open **Window > General > Console** and check for red errors after import completes.
-3. Press **Play**, confirm that Play mode starts and the Game view renders, then press Play again to stop.
-4. Check GitHub Desktop. Opening and running the unchanged starter scene should normally leave no tracked changes. Inspect any changes before committing them.
+1. Open **File > Build Profiles**. For a desktop check, use a **Windows** desktop profile on Windows or a **macOS** desktop profile on Mac. If one is not listed, select **Add Build Profile**, choose your desktop platform, add the profile, and select **Switch Profile**. Allow any asset reimport to finish.
+2. In Unity's Project window, open **Assets > Scenes > SampleScene**.
+3. Open **Window > General > Console** and check for red errors after import completes.
+4. Press **Play**, confirm that Play mode starts and the Game view renders, then press Play again to stop.
+5. Check GitHub Desktop and inspect any changes before committing. A new build profile can create a profile asset and `.meta` files; review those separately from changes to scenes, packages, or shared settings.
 
-The scene is the Universal 3D starter scene. A working room, question interface, or model answer is not expected at this stage.
+The scene is still the Universal 3D starter scene with XR preparation. It does not yet contain a furnished room or a question-answering interface. Ordinary desktop Play mode checks scene loading and compilation; it does not demonstrate Vision Pro head tracking. Keyboard/mouse camera controls have not been added yet.
 
-Each member should report their operating system, Editor version, whether Play mode works, and any errors. Successful opening on one computer does not establish that every member's environment works.
+All members previously reported that the original starter scene opened and ran. **After pulling the new XR configuration, a Windows member must repeat this check** before the team treats the updated setup as verified on Windows. Report the operating system, Editor version, whether Play mode works, any Console errors, and unexpected changed files. Keep the shared XR packages installed; discuss package or shared-setting changes with the group.
 
 ## 5. Set up the C# editor
 
@@ -105,6 +108,45 @@ Move and rename assets inside Unity so their `.meta` files stay linked. Commit r
 
 The repository's `.gitignore` excludes local caches, build output, and `.env` files. Its `.gitattributes` keeps text line endings consistent across operating systems. Keep API keys and personal credentials out of commits. Large model assets and Git LFS setup should be agreed before those assets are added.
 
+## 7. visionOS configuration and testing status
+
+The current shared configuration is:
+
+| Setting | Saved value |
+| --- | --- |
+| XR Plug-in Management | **4.7.0** |
+| Apple visionOS XR Plugin | **3.2.2** |
+| visionOS build profile | [visionOS.asset](<TalkToTheRoom/Assets/Settings/Build Profiles/visionOS.asset>) |
+| App Mode | **Metal Rendering with Compositor Services** |
+| Metal Immersion Style | **Full** |
+| Minimum visionOS version | **2.0** |
+| Scene | **SampleScene**, including an **AR Session** |
+| Camera component | **Tracked Pose Driver (Input System)** |
+| Tracking Type | **Rotation And Position** |
+| Update Type | **Update And Before Render** |
+| Ignore Tracking State | **Off** |
+
+The camera uses inline **Value** actions with these bindings:
+
+| Input | Control type | Binding |
+| --- | --- | --- |
+| Position Input | Vector3 | `<XRHMD>/devicePosition` |
+| Rotation Input | Quaternion | `<XRHMD>/deviceRotation` |
+| Tracking State Input | Integer | `<XRHMD>/trackingState` |
+
+When testing visionOS on the Mac, select the shared **visionOS** profile in Build Profiles. The committed profile currently selects **Device SDK** for a physical headset; a simulator build needs **Simulator SDK**. These are different build targets, so select the appropriate SDK before exporting to Xcode. Coordinate shared configuration changes through the handover process.
+
+Before a visionOS build, review **Project Settings > XR Plug-in Management > Project Validation** and keep **Ignore build errors** unchecked. The current virtual-room scope does not use real-world plane, mesh, or image sensing, so the World Sensing Usage Description can remain empty. Its warning can be left unresolved while those features are unused. Recheck validation when changing XR settings or scenes.
+
+The installed visionOS 27.2 SDK is the Mac's development component version. The app's configured minimum is visionOS 2.0; compatibility also depends on the Unity plug-in, APIs used, and the school's actual headset system. Confirm the headset's visionOS version and validate the build on it.
+
+Remaining verification:
+
+- Repeat the desktop Play-mode check on Windows after the XR update.
+- Build a small visible test scene for the visionOS Simulator and check simulated head movement.
+- Configure signing and device access, then install and test on the school's Vision Pro.
+- Test head movement, interaction, rendering, and model-service connectivity on the physical headset as those features are added.
+
 ## Troubleshooting
 
 | Problem | What to check |
@@ -117,5 +159,8 @@ The repository's `.gitignore` excludes local caches, build output, and `.env` fi
 | Many unexpected files appear in GitHub Desktop | Confirm you are using the shared repository and its `.gitignore`. Inspect the file list before committing. |
 | Push is rejected or a merge conflict appears | Pause the handover and coordinate with the previous editor. Ask for help resolving the changes; do not force-push or discard someone else's work. |
 | Play mode is blocked | Read the first red Console error. Share its full message and your Editor version with the team. |
+| A Windows member sees an unavailable visionOS build target | Select a Windows desktop profile for ordinary Editor development. visionOS export and Xcode testing are handled on the Mac. |
+| Turning your head does not move the camera in desktop Play mode | The saved bindings need XR head-pose input. Verify tracking in the visionOS Simulator or on the headset. |
+| A Unity licence or XR-package entitlement error appears | Confirm the signed-in account and school-assigned licence, then contact the course's licence administrator if the error remains. |
 
-This guide covers the initial Unity environment. Backend, model, API, and device instructions will be added when their implementation is available.
+This guide covers the shared development environment and initial visionOS preparation. Backend, model, API, and deployment instructions will be extended as implementation and testing are completed.
