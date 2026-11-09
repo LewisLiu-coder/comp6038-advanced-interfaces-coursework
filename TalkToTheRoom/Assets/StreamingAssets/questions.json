@@ -1,0 +1,17 @@
+[
+  { "id": "R1-Q1", "scene": "Room1", "type": "relative_position",
+    "question": "What is to the left of the green cylinder?",
+    "expected": "the red cube", "needs_rear": false },
+  { "id": "R1-Q2", "scene": "Room1", "type": "proximity",
+    "question": "Which object is closest to me?",
+    "expected": "the blue sphere", "needs_rear": false },
+  { "id": "R1-Q3", "scene": "Room1", "type": "behind",
+    "question": "What is behind me?",
+    "expected": "the yellow cube", "needs_rear": true },
+  { "id": "R1-Q4", "scene": "Room1", "type": "doorway",
+    "question": "Is the doorway clear?",
+    "expected": "no, the green cylinder is in the way", "needs_rear": false },
+  { "id": "R1-Q5", "scene": "Room1", "type": "unanswerable",
+    "question": "What colour is the sofa?",
+    "expected": "uncertain, there is no sofa", "needs_rear": false }
+]

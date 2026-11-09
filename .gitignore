@@ -68,3 +68,4 @@ crashlytics-build.properties
 .env.*
 !.env.example
 !.env.sample
+TalkToTheRoom/api_key.txt
