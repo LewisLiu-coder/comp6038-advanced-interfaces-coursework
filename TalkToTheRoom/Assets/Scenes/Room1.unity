@@ -899,6 +899,7 @@ MonoBehaviour:
   capture: {fileID: 1046345796}
   runOnStart: 1
   repeatsPerQuestion: 1
+  delayBetweenRequests: 6
 --- !u!114 &1046345796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -928,13 +929,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20aa9b4b0fb534ea480bb1158e0d3a98, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpatialLlmClient
-  endpoint: https://api.openai.com/v1/chat/completions
-  model: gpt-6-luna
+  baseUrl: https://generativelanguage.googleapis.com/v1beta/models/
+  model: gemini-3.6-flash
   sendTemperature: 1
   temperature: 0
-  timeoutSeconds: 60
-  maxRetries: 2
-  systemPrompt: 'You are the spatial reasoning component of an assistive system for visually impaired users. You receive one or more images from the user''s headset camera. The user stands at the camera position, facing the direction of the ''front view'' image. Answer the user''s question about where objects are relative to the user, using only what is visible in the images. If the objects needed are not visible, are occluded, or you cannot judge reliably, set uncertain to true and say what you cannot determine. Do not invent precise distances; give approximate metres only if confident. Respond ONLY with a JSON object of this form: {"answer": "one or two short sentences suitable for speech", "objects": ["names of the objects your answer refers to"], "uncertain": true or false}'
+  timeoutSeconds: 180
+  maxRetries: 0
+  systemPrompt: 'You are the spatial reasoning component of an assistive system for visually impaired users. You receive one or more images from the user''s headset camera. The user stands at the camera position, facing the direction of the ''front view'' image. Answer the user''s question about where objects are relative to the user, using only what is visible in the images. If the objects needed are not visible, are occluded, or you cannot judge reliably, set uncertain to true and say what you cannot determine. Do not invent precise distances; give approximate metres only if confident. Respond ONLY with a JSON object of this form: {"answer": "one or two short sentences suitable for speech", "objects": ["names of the objects your answer refers to"], "uncertain": true or false}  Left and right must always be from the user''s point of view while facing the direction of the front view image. In the front view image, objects on the left half are on the user''s left. The rear view image is taken from the same position looking in the opposite direction, so it is mirrored: an object on the left side of the rear view image is on the user''s RIGHT, and an object on the right side of the rear view image is on the user''s LEFT.'
 --- !u!4 &1046345798
 Transform:
   m_ObjectHideFlags: 0
