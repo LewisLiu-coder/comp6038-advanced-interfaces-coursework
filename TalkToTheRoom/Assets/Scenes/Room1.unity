@@ -258,6 +258,7 @@ GameObject:
   - component: {fileID: 392019067}
   - component: {fileID: 392019066}
   - component: {fileID: 392019065}
+  - component: {fileID: 392019069}
   m_Layer: 0
   m_Name: RedCube
   m_TagString: Untagged
@@ -358,6 +359,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &392019069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392019064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77cdc3e64baf3084d87dd801811d958f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GeometricRecognizer
+  detectedType: 1
+  obbDimensions: {x: 0.5000001, y: 0.5, z: 0.5000002}
+  fillRatio: 0.9999994
+  primaryHorizontalPlaneHeight: 0.475
+  floorY: 0
+  sliceResolution: 0.05
 --- !u!1 &453688534
 GameObject:
   m_ObjectHideFlags: 0
