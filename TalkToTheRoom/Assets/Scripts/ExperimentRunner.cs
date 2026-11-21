@@ -25,6 +25,7 @@ public class ExperimentRunner : MonoBehaviour
     public bool runOnStart = true;
     [Min(1)] public int repeatsPerQuestion = 3;
     public float delayBetweenRequests = 6f;
+    public string onlyQuestionIds = "";   // e.g. R1-Q3,R1-Q5 ; leave empty to run all
 
     IEnumerator Start()
     {
@@ -46,7 +47,6 @@ public class ExperimentRunner : MonoBehaviour
         if (!File.Exists(questionsPath))
         {
             Debug.LogError("Missing " + questionsPath);
-            yield return new WaitForSeconds(delayBetweenRequests);
             yield break;
         }
         var questions = JArray.Parse(File.ReadAllText(questionsPath));
@@ -70,6 +70,8 @@ public class ExperimentRunner : MonoBehaviour
         foreach (JObject q in questions)
         {
             if (q.Value<string>("scene") != sceneName) continue;
+            if (!string.IsNullOrEmpty(onlyQuestionIds) &&
+                System.Array.IndexOf(onlyQuestionIds.Replace(" ", "").Split(','), q.Value<string>("id")) < 0) continue;
 
             bool needsRear = q.Value<bool?>("needs_rear") ?? false;
             var images = new List<(string label, string base64Jpeg)>
@@ -105,6 +107,9 @@ public class ExperimentRunner : MonoBehaviour
                 File.AppendAllText(csv, line + "\n");
 
                 Debug.Log(q.Value<string>("id") + " run " + run + ": " + (res.ok ? res.answer : "ERROR " + res.error));
+
+                // Pause between requests so the free-tier rate limit isn't hit.
+                yield return new WaitForSeconds(delayBetweenRequests);
             }
         }
 
