@@ -1,6 +1,6 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke Byca], [23/11/26]
-// The question controls, method switch, voice confirmation, and spoken replies were AI-assisted with OpenAI Codex.
+// The question controls, method switch, voice confirmation, spoken replies, and visionOS preview layout were AI-assisted with OpenAI Codex.
 
 using System;
 using System.Collections;
@@ -72,6 +72,19 @@ public class AskPanel : MonoBehaviour
     private bool CanUseModel => client != null && capture != null && capture.frontCamera != null;
     private bool CanUseSelectedMethod => answerMethod == AnswerMethod.Geometry ? geometry != null : CanUseModel;
 
+    // The Play to Device Host needs a world-space canvas for the question panel.
+    private static bool UseWorldSpaceCanvas()
+    {
+#if UNITY_VISIONOS && UNITY_EDITOR
+        return UnityEditor.XR.VisionOS.VisionOSSettings.currentSettings?.appMode ==
+            UnityEditor.XR.VisionOS.VisionOSSettings.AppMode.RealityKit;
+#elif UNITY_VISIONOS
+        return true;
+#else
+        return false;
+#endif
+    }
+
     private void Start()
     {
         if (EventSystem.current == null)
@@ -86,21 +99,24 @@ public class AskPanel : MonoBehaviour
         bool showMicrophone = speakReplies && client != null && client.UsesDeepSeek;
         float panelHeight = showMicrophone ? 348 : 273;
 
-#if UNITY_VISIONOS && !UNITY_EDITOR
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = capture.frontCamera;
-        ui.transform.SetParent(capture.frontCamera.transform, false);
-        ui.transform.localPosition = new Vector3(-0.28f, 0.18f, 1f);
-        ui.transform.localScale = Vector3.one * 0.001f;
-        var canvasRect = (RectTransform)ui.transform;
-        canvasRect.sizeDelta = new Vector2(PanelWidth, panelHeight);
-#else
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-        var scaler = ui.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280, 720);
-#endif
+        if (UseWorldSpaceCanvas() && capture != null && capture.frontCamera != null)
+        {
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = capture.frontCamera;
+            ui.transform.SetParent(capture.frontCamera.transform, false);
+            ui.transform.localPosition = new Vector3(-0.28f, 0.18f, 1f);
+            ui.transform.localScale = Vector3.one * 0.001f;
+            var canvasRect = (RectTransform)ui.transform;
+            canvasRect.sizeDelta = new Vector2(PanelWidth, panelHeight);
+        }
+        else
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = ui.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280, 720);
+        }
 
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var panel = AddImage("Question panel", ui.transform, new Color32(22, 28, 38, 244));

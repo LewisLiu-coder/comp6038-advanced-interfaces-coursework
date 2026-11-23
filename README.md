@@ -2,7 +2,7 @@
 
 COMP6038 Advanced Interfaces group project. The planned application compares multimodal LLM scene understanding with object detection and geometric reasoning for spatial questions.
 
-The target experience is a fully immersive **virtual room on Apple Vision Pro**, where the user can turn their head to look around. The repository currently contains the Unity Universal 3D starter scene with initial visionOS configuration, an AR Session, and camera head-tracking input bindings. Spatial question answering and model services are still to be developed. Simulator and physical-headset builds have not yet been verified.
+Talk to the Room is a Unity project for Apple Vision Pro. The visionOS build opens Room2, a virtual room with a spatial question panel. The project supports native Xcode builds and live Room2 previews with Unity Play to Device.
 
 ## 1. Install the tools
 
@@ -108,44 +108,29 @@ Move and rename assets inside Unity so their `.meta` files stay linked. Commit r
 
 The repository's `.gitignore` excludes local caches, build output, and `.env` files. Its `.gitattributes` keeps text line endings consistent across operating systems. Keep API keys and personal credentials out of commits. Large model assets and Git LFS setup should be agreed before those assets are added.
 
-## 7. visionOS configuration and testing status
+## 7. Run Room2 on visionOS
 
-The current shared configuration is:
+Use Unity **6000.6.2f1** with **visionOS Build Support** on an Apple silicon Mac. The project uses **Apple visionOS XR Plugin 3.3.1** and **PolySpatial 3.3.1**. The shared [visionOS build profile](<TalkToTheRoom/Assets/Settings/Build Profiles/visionOS.asset>) opens **Room2**. Enable the Apple visionOS loader under **Project Settings > XR Plug-in Management** and review **Project Validation** before making a build.
 
-| Setting | Saved value |
-| --- | --- |
-| XR Plug-in Management | **4.7.0** |
-| Apple visionOS XR Plugin | **3.2.2** |
-| visionOS build profile | [visionOS.asset](<TalkToTheRoom/Assets/Settings/Build Profiles/visionOS.asset>) |
-| App Mode | **Metal Rendering with Compositor Services** |
-| Metal Immersion Style | **Full** |
-| Minimum visionOS version | **2.0** |
-| Scene | **SampleScene**, including an **AR Session** |
-| Camera component | **Tracked Pose Driver (Input System)** |
-| Tracking Type | **Rotation And Position** |
-| Update Type | **Update And Before Render** |
-| Ignore Tracking State | **Off** |
+### Native build through Xcode
 
-The camera uses inline **Value** actions with these bindings:
+1. In Unity, select and switch to **File > Build Profiles > visionOS**.
+2. Choose **Tools > Talk to the Room > Vision Pro > Xcode (Metal)** to select **Metal Rendering with Compositor Services** and **Device SDK**. The project uses **Full** immersion and a minimum deployment target of **visionOS 2.0**.
+3. Build to a local folder outside this repository. Open the exported **Unity-VisionOS.xcodeproj** in Xcode.
+4. Pair or connect the physical headset in **Xcode > Open Developer Tool > Device Hub** and enable **Developer Mode** if prompted.
+5. In **Signing & Capabilities**, choose the Apple development team you can use for the device. Set a unique bundle identifier if Xcode requests one. Select the physical headset as the run destination, then press **Run**.
 
-| Input | Control type | Binding |
-| --- | --- | --- |
-| Position Input | Vector3 | `<XRHMD>/devicePosition` |
-| Rotation Input | Quaternion | `<XRHMD>/deviceRotation` |
-| Tracking State Input | Integer | `<XRHMD>/trackingState` |
+Both SDKs can be selected in Unity's **Player Settings > Other Settings > Configuration > Target SDK**. The native device export compiled with Xcode 27.2 without signing. The Metal simulator export on Unity 6000.6.2f1 needed Unity's upstream [single-view XR change](https://github.com/Unity-Technologies/Graphics/commit/e8fec7fb70823d766ee18638b702a2a195da1ec2) to render Room2. The simulator change was applied to a local build.
 
-When testing visionOS on the Mac, select the shared **visionOS** profile in Build Profiles. The committed profile currently selects **Device SDK** for a physical headset; a simulator build needs **Simulator SDK**. These are different build targets, so select the appropriate SDK before exporting to Xcode. Coordinate shared configuration changes through the handover process.
+### Live preview from Unity
 
-Before a visionOS build, review **Project Settings > XR Plug-in Management > Project Validation** and keep **Ignore build errors** unchecked. The current virtual-room scope does not use real-world plane, mesh, or image sensing, so the World Sensing Usage Description can remain empty. Its warning can be left unresolved while those features are unused. Recheck validation when changing XR settings or scenes.
+1. Select the **visionOS** build profile and open **Room2** from `Assets/Scenes`.
+2. On the headset, open **Play to Device Host 3.3.1**. The Host version must match the project's PolySpatial version. Use Unity's [Host distribution instructions](https://docs.unity3d.com/Packages/com.unity.polyspatial.visionos@3.3/manual/PlayToDevice.html) or the [3.3.1 simulator download](https://drive.google.com/file/d/1fHvdJdc9Nve8YIW4zPLPcgHgjDVPo-Li/view). The simulator app is installed with `xcrun simctl install booted /path/to/PlayToDeviceHost.app`.
+3. In Unity, choose **Tools > Talk to the Room > Vision Pro > Play to Device**. This selects **RealityKit with PolySpatial** and opens **Window > Play To Device > Play To Device**.
+4. Select the Host in **Available Connections**, set **Connect on Play** to **Enabled**, then press **Play**. If discovery fails, use **Advanced Settings > Direct Connection** with the IP and port shown by the Host. For a Host running in the simulator on the same Mac, use `127.0.0.1:9876`.
+5. Stop Play before switching workflows. Select **Xcode (Metal)** again before exporting the native build or committing shared XR settings. The selected Host and **Connect on Play** are local Unity preferences.
 
-The installed visionOS 27.2 SDK is the Mac's development component version. The app's configured minimum is visionOS 2.0; compatibility also depends on the Unity plug-in, APIs used, and the school's actual headset system. Confirm the headset's visionOS version and validate the build on it.
-
-Remaining verification:
-
-- Repeat the desktop Play-mode check on Windows after the XR update.
-- Build a small visible test scene for the visionOS Simulator and check simulated head movement.
-- Configure signing and device access, then install and test on the school's Vision Pro.
-- Test head movement, interaction, rendering, and model-service connectivity on the physical headset as those features are added.
+The 3.3.1 Host was verified in the visionOS 27.2 simulator with Room2 and the question panel visible. Physical-headset streaming and interaction still need a test. DeepSeek voice input and spoken replies currently run in the macOS Unity Editor.
 
 ## Troubleshooting
 

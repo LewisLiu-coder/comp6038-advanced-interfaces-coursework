@@ -11,5 +11,6 @@ EditorBuildSettings:
   m_configObjects:
     UnityEditor.XR.VisionOS.VisionOSSettings: {fileID: 11400000, guid: 8851a441d17ed4bc690f5a0a292010a8, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.polyspatial.xr.xr_settings: {fileID: 11400000, guid: 654e5fe77b2ee4992af1e56a0b1a2d94, type: 2}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 4b70c6967bb334200b0f471a94dda284, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: cb67369d466b34fb697f2ca781932ed2, type: 2}
