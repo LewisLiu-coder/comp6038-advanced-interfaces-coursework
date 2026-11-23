@@ -119,6 +119,65 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &152327008
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 152327010}
+  - component: {fileID: 152327009}
+  m_Layer: 0
+  m_Name: GeometricApproach
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &152327009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152327008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff74ea61648df41a8b858eed2b676f87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GeometricAskPanel
+  user: {fileID: 453688535}
+  useMaterialColours: 1
+  sideMargin: 0.5
+  doorwayZoneDepth: 0.8
+  alignRight: 1
+  ignoreNameContains:
+  - wall
+  - floor
+  - ground
+  - ceiling
+  - user
+  - expir
+  - experiment
+  - light
+  - camera
+--- !u!4 &152327010
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152327008}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.98971, y: -1.81452, z: 2.25986}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &203844586
 GameObject:
   m_ObjectHideFlags: 0
@@ -1815,3 +1874,4 @@ SceneRoots:
   - {fileID: 1306409066}
   - {fileID: 453688535}
   - {fileID: 1046345798}
+  - {fileID: 152327010}
