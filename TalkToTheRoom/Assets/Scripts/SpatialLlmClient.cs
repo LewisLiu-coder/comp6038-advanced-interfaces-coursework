@@ -1,11 +1,8 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke byca], [09/11/2026]
+// The DeepSeek adapter was AI-assisted with OpenAI Codex on 23 November 2026.
 //
-// Gemini version of SpatialLlmClient. Same class name and same Ask(...) method as the OpenAI version,
-// so SceneCapture and ExperimentRunner work unchanged.
-//
-// Sends one or more images plus a spatial question to the Google Gemini API (generateContent REST method)
-// and parses a structured JSON answer. Check Google's current docs for model names and parameters.
+// Sends one or more images and a spatial question to the selected API and parses its JSON answer.
  
 using System;
 using System.Collections;
@@ -18,6 +15,12 @@ using UnityEngine.Networking;
  
 public class SpatialLlmClient : MonoBehaviour
 {
+    private const string DeepSeekUrl = "https://api.deepseek.com/chat/completions";
+    private const string DeepSeekModel = "deepseek-flash";
+    private const string DeepSeekKeyVariable = "DEEPSEEK_API_KEY";
+
+    public bool UsesDeepSeek { get; private set; }
+
     [Header("API (Google Gemini)")]
     public string baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/";
     [Tooltip("Set a current Gemini model name that accepts image input, from Google's model list.")]
@@ -54,13 +57,24 @@ public class SpatialLlmClient : MonoBehaviour
         public int completionTokens;
     }
  
-    // Reads the key from an environment variable, or from api_key.txt in the project root (gitignored).
-    string GetApiKey()
+    private static string DeepSeekKeyPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        ".config", "talk-to-the-room", "deepseek_api_key");
+
+    private void Awake()
     {
-        string key = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
-        if (!string.IsNullOrEmpty(key)) return key.Trim();
+#if UNITY_EDITOR
+        UsesDeepSeek = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(DeepSeekKeyVariable)) ||
+            File.Exists(DeepSeekKeyPath);
+#endif
+    }
+
+    private string GetApiKey()
+    {
+        string key = Environment.GetEnvironmentVariable(UsesDeepSeek ? DeepSeekKeyVariable : "GEMINI_API_KEY");
+        if (!string.IsNullOrWhiteSpace(key)) return key.Trim();
  
-        string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "api_key.txt"));
+        string path = UsesDeepSeek ? DeepSeekKeyPath : Path.Combine(Application.dataPath, "..", "api_key.txt");
         if (File.Exists(path)) return File.ReadAllText(path).Trim();
         return null;
     }
@@ -69,21 +83,95 @@ public class SpatialLlmClient : MonoBehaviour
     {
         var result = new LlmResult();
  
-        string key = GetApiKey();
+        string key = ReadCredential(result);
         if (string.IsNullOrEmpty(key))
         {
-            result.error = "No API key found. Set GEMINI_API_KEY or create api_key.txt in the project root.";
             done(result);
             yield break;
         }
-        if (string.IsNullOrEmpty(model))
+        if (!UsesDeepSeek && string.IsNullOrEmpty(model))
         {
             result.error = "Model name is empty. Set it on the SpatialLlmClient component.";
             done(result);
             yield break;
         }
  
-        // Build the request body.
+        JObject body = UsesDeepSeek ? BuildDeepSeekBody(question, images) : BuildGeminiBody(question, images);
+        string url = UsesDeepSeek ? DeepSeekUrl : baseUrl + model + ":generateContent";
+        byte[] bytes = Encoding.UTF8.GetBytes(body.ToString(Newtonsoft.Json.Formatting.None));
+
+        for (int attempt = 0; attempt <= maxRetries; attempt++)
+        {
+            string responseText;
+            long status;
+            bool netError;
+            string err;
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            using (var req = new UnityWebRequest(url, "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(bytes);
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                if (UsesDeepSeek)
+                    req.SetRequestHeader("Authorization", "Bearer " + key);
+                else
+                    req.SetRequestHeader("x-goog-api-key", key);
+                req.timeout = timeoutSeconds;
+
+                yield return req.SendWebRequest();
+
+                sw.Stop();
+                status = req.responseCode;
+                responseText = req.downloadHandler.text;
+                netError = req.result != UnityWebRequest.Result.Success;
+                err = req.error;
+            }
+            result.latencyMs = sw.Elapsed.TotalMilliseconds;
+
+            if (!netError)
+            {
+                if (UsesDeepSeek)
+                    TryParseDeepSeek(responseText, result);
+                else
+                    TryParseGemini(responseText, result);
+                break;
+            }
+
+            result.error = ("HTTP " + status + ": " + err + " " + responseText).Replace(key, "[redacted]");
+            // 429 = rate limit, 5xx = server busy/overloaded (503 is common), 0 = no connection
+            bool retryable = status == 429 || status >= 500 || status == 0;
+            if (!retryable || attempt == maxRetries) break;
+
+            yield return new WaitForSeconds(Mathf.Pow(2, attempt + 1));
+        }
+
+        done(result);
+    }
+
+    private string ReadCredential(LlmResult result)
+    {
+        try
+        {
+            string key = GetApiKey();
+            if (!string.IsNullOrEmpty(key)) return key;
+            result.error = UsesDeepSeek
+                ? "No DeepSeek API key found. Set DEEPSEEK_API_KEY or save a key in " + DeepSeekKeyPath
+                : "No API key found. Set GEMINI_API_KEY or create api_key.txt in the project root.";
+        }
+        catch (IOException)
+        {
+            result.error = "Could not read the local API key file.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            result.error = "The editor could not access the local API key file.";
+        }
+        return null;
+    }
+
+    private JObject BuildGeminiBody(string question, List<(string label, string base64Jpeg)> images)
+    {
         var parts = new JArray();
         parts.Add(new JObject { ["text"] = "Question: " + question });
         foreach (var img in images)
@@ -102,7 +190,7 @@ public class SpatialLlmClient : MonoBehaviour
         var generationConfig = new JObject { ["responseMimeType"] = "application/json" };
         if (sendTemperature) generationConfig["temperature"] = temperature;
  
-        var body = new JObject
+        return new JObject
         {
             ["systemInstruction"] = new JObject
             {
@@ -114,54 +202,78 @@ public class SpatialLlmClient : MonoBehaviour
             },
             ["generationConfig"] = generationConfig
         };
- 
-        string url = baseUrl + model + ":generateContent";
-        byte[] bytes = Encoding.UTF8.GetBytes(body.ToString(Newtonsoft.Json.Formatting.None));
- 
-        for (int attempt = 0; attempt <= maxRetries; attempt++)
-        {
-            string responseText;
-            long status;
-            bool netError;
-            string err;
- 
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            using (var req = new UnityWebRequest(url, "POST"))
-            {
-                req.uploadHandler = new UploadHandlerRaw(bytes);
-                req.downloadHandler = new DownloadHandlerBuffer();
-                req.SetRequestHeader("Content-Type", "application/json");
-                req.SetRequestHeader("x-goog-api-key", key);
-                req.timeout = timeoutSeconds;
- 
-                yield return req.SendWebRequest();
- 
-                sw.Stop();
-                status = req.responseCode;
-                responseText = req.downloadHandler.text;
-                netError = req.result != UnityWebRequest.Result.Success;
-                err = req.error;
-            }
-            result.latencyMs = sw.Elapsed.TotalMilliseconds;
- 
-            if (!netError)
-            {
-                TryParse(responseText, result);
-                break;
-            }
- 
-            result.error = "HTTP " + status + ": " + err + " " + responseText;
-            // 429 = rate limit, 5xx = server busy/overloaded (503 is common), 0 = no connection
-            bool retryable = status == 429 || status >= 500 || status == 0;
-            if (!retryable || attempt == maxRetries) break;
- 
-            yield return new WaitForSeconds(Mathf.Pow(2, attempt + 1));
-        }
- 
-        done(result);
     }
- 
-    static bool TryParse(string responseText, LlmResult r)
+
+    private JObject BuildDeepSeekBody(string question, List<(string label, string base64Jpeg)> images)
+    {
+        var content = new JArray(new JObject { ["type"] = "text", ["text"] = "Question: " + question });
+        foreach (var image in images)
+        {
+            content.Add(new JObject { ["type"] = "text", ["text"] = "Image: " + image.label });
+            content.Add(new JObject
+            {
+                ["type"] = "image_url",
+                ["image_url"] = new JObject { ["url"] = "data:image/jpeg;base64," + image.base64Jpeg }
+            });
+        }
+
+        var body = new JObject
+        {
+            ["model"] = DeepSeekModel,
+            ["thinking"] = new JObject { ["type"] = "disabled" },
+            ["max_tokens"] = 512,
+            ["response_format"] = new JObject { ["type"] = "json_object" },
+            ["messages"] = new JArray
+            {
+                new JObject { ["role"] = "system", ["content"] = systemPrompt },
+                new JObject { ["role"] = "user", ["content"] = content }
+            }
+        };
+        if (sendTemperature) body["temperature"] = Mathf.Clamp(temperature, 0f, 2f);
+        return body;
+    }
+
+    private static void TryParseDeepSeek(string responseText, LlmResult result)
+    {
+        try
+        {
+            var root = JObject.Parse(responseText);
+            var choice = (root["choices"] as JArray)?.First;
+            result.promptTokens = root["usage"]?.Value<int?>("prompt_tokens") ?? 0;
+            result.completionTokens = root["usage"]?.Value<int?>("completion_tokens") ?? 0;
+
+            string text = choice?["message"]?.Value<string>("content");
+            if (string.IsNullOrWhiteSpace(text) || (string)choice?["finish_reason"] == "length")
+            {
+                result.error = "DeepSeek returned no complete answer (finish reason: " +
+                    (choice?["finish_reason"]?.ToString() ?? "unknown") + ").";
+                return;
+            }
+
+            result.rawText = StripFences(text);
+            var answer = JObject.Parse(result.rawText);
+            if (answer["answer"]?.Type != JTokenType.String ||
+                string.IsNullOrWhiteSpace(answer.Value<string>("answer")) ||
+                answer["uncertain"]?.Type != JTokenType.Boolean || !(answer["objects"] is JArray objects))
+            {
+                result.error = "DeepSeek returned JSON without a valid answer, uncertainty flag, or object list.";
+                return;
+            }
+
+            result.answer = answer.Value<string>("answer");
+            result.uncertain = answer.Value<bool>("uncertain");
+            result.objects = objects;
+            result.ok = true;
+            result.error = "";
+        }
+        catch (Exception e) when (e is Newtonsoft.Json.JsonException || e is InvalidOperationException ||
+            e is FormatException || e is InvalidCastException || e is OverflowException || e is ArgumentException)
+        {
+            result.error = "DeepSeek parse error: " + e.Message;
+        }
+    }
+
+    static bool TryParseGemini(string responseText, LlmResult r)
     {
         try
         {
@@ -230,4 +342,3 @@ public class SpatialLlmClient : MonoBehaviour
         return s.Trim();
     }
 }
- 

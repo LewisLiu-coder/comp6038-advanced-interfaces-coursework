@@ -1,10 +1,10 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke Byca], [23/11/26]
+// The DeepSeek provider label was AI-assisted with OpenAI Codex.
 //
 // A small on-screen box (top-left of the Game view in Play mode) where you type your own question.
-// It captures the front view (and optionally the rear view), sends them to Gemini through the existing
+// It captures the front view (and optionally the rear view), sends them through the existing
 // SpatialLlmClient, and shows the answer. Uses the same system prompt and model as the experiment.
-// Each question uses one request from the daily Gemini quota.
 
 using System.Collections;
 using System.Collections.Generic;
@@ -40,7 +40,7 @@ public class AskPanel : MonoBehaviour
         float width = Mathf.Min(560f, Screen.width - 20f);
         GUILayout.BeginArea(new Rect(10, 10, width, Screen.height - 20), GUI.skin.box);
 
-        GUILayout.Label("Ask the room", wrapStyle);
+        GUILayout.Label(client != null && client.UsesDeepSeek ? "Ask the room (DeepSeek)" : "Ask the room", wrapStyle);
 
         GUI.SetNextControlName("question");
         question = GUILayout.TextField(question, fieldStyle, GUILayout.Height(34));

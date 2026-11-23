@@ -18,7 +18,7 @@ Left and right are always from the user's point of view, facing the direction of
 
 | File | Purpose |
 |---|---|
-| `Assets/Scripts/SpatialLlmClient.cs` | Gemini request, retries, parsing |
+| `Assets/Scripts/SpatialLlmClient.cs` | Gemini and DeepSeek requests, retries, parsing |
 | `Assets/Scripts/SceneCapture.cs` | Renders cameras to JPEG (render request for URP, with fallback) |
 | `Assets/Scripts/ExperimentRunner.cs` | Runs the questions, writes the CSV |
 | `Assets/StreamingAssets/questions.json` | The question set (see section 4) |
@@ -38,6 +38,16 @@ Left and right are always from the user's point of view, facing the direction of
 4. Press Play. Results append to `Results/llm_results.csv`. Only questions whose `scene` matches the open scene are run.
 
 Settings (such as Only Question Ids) are stored per scene, so each scene's `Experiment` object has its own copy.
+
+### DeepSeek on a local development machine
+
+The Unity Editor uses `deepseek-flash` when you set `DEEPSEEK_API_KEY` for the editor process or save your DeepSeek key on one line in `~/.config/talk-to-the-room/deepseek_api_key`. The path is relative to your home directory and outside the Git repository. Unity checks the provider on entry to Play mode. With neither credential source set, the existing Gemini configuration is used.
+
+For a one-question check, open `Room1`, press Play and use **Ask the room (DeepSeek)**. In DeepSeek mode, the experiment does not start when you enter Play mode. To run the question set, select the **Experiment** object, set **Only Question Ids** and **Repeats Per Question**, and use **Run experiment now (Play mode only)** in the **Experiment Runner** component menu. Start with one question and one repeat to check the request.
+
+DeepSeek experiment output is stored locally in the ignored `Results/DeepSeek/` directory. It includes the CSV and the exact images. Keep the model name with any results shared for comparison. The DeepSeek credential lookup is enabled in the Unity Editor only.
+
+AI-use disclosure: OpenAI Codex assisted with the initial DeepSeek adapter, provider label, and local experiment configuration on 23 November 2026. See the [DeepSeek vision API documentation](https://api-docs.deepseek.com/guides/vision/).
 
 ## 4. Test set
 

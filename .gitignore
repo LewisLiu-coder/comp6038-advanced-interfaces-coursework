@@ -69,3 +69,4 @@ crashlytics-build.properties
 !.env.example
 !.env.sample
 TalkToTheRoom/api_key.txt
+TalkToTheRoom/Results/DeepSeek/

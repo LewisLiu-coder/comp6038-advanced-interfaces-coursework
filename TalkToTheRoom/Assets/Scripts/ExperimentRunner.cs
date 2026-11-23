@@ -1,5 +1,6 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke Byca], [09/11/26]
+// DeepSeek output routing and manual startup were AI-assisted with OpenAI Codex.
 //
 // Runs every question for the currently open Unity scene through the LLM client,
 // repeats each question several times, and appends the results to Results/llm_results.csv
@@ -29,7 +30,7 @@ public class ExperimentRunner : MonoBehaviour
 
     IEnumerator Start()
     {
-        if (runOnStart) yield return RunAll();
+        if (runOnStart && client != null && !client.UsesDeepSeek) yield return RunAll();
     }
 
     [ContextMenu("Run experiment now (Play mode only)")]
@@ -52,6 +53,7 @@ public class ExperimentRunner : MonoBehaviour
         var questions = JArray.Parse(File.ReadAllText(questionsPath));
 
         string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Results"));
+        if (client.UsesDeepSeek) dir = Path.Combine(dir, "DeepSeek");
         Directory.CreateDirectory(Path.Combine(dir, "images"));
         string csv = Path.Combine(dir, "llm_results.csv");
         if (!File.Exists(csv))
