@@ -1,10 +1,9 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke Byca], [23/11/26]
+// The shared AskPanel integration was AI-assisted with OpenAI Codex.
 //
-// On-screen box (right side of the Game view in Play mode) where you type a question and get an answer from
-// the GEOMETRIC approach. It does not edit Tim's GeometricRecognizer: it builds one combined mesh per scene
-// object, runs Tim's AnalyzeGeometry() on it to get the object type, and then answers from the positions of
-// the objects relative to the 'User' object using simple rules. No internet and no API quota needed.
+// Builds one combined mesh per scene object, uses Tim's GeometricRecognizer to classify it,
+// and answers questions from object positions relative to the 'User' using local rules.
 //
 // Assumptions (state these in the report):
 //  - every furniture / shape is a top-level object in the scene (walls, floor, User, Expiriment are ignored)
@@ -19,7 +18,10 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using Unity.Collections;
+using UnityEditor;
+#endif
 using RT = GeometricRecognizer.RecognizedType;
 
 public class GeometricAskPanel : MonoBehaviour
@@ -33,18 +35,8 @@ public class GeometricAskPanel : MonoBehaviour
     public float sideMargin = 0.5f;
     [Tooltip("How many metres in front of the doorway an object can be and still count as blocking it.")]
     public float doorwayZoneDepth = 0.8f;
-    public bool alignRight = true;
     public string[] ignoreNameContains =
         { "wall", "floor", "ground", "ceiling", "user", "expir", "experiment", "light", "camera" };
-
-    // ---------- on-screen state ----------
-    string question = "";
-    string answer = "Type a question and press Enter or click Ask.";
-    string info = "";
-    string objectList = "";
-    bool showObjects;
-
-    GUIStyle wrapStyle, infoStyle, fieldStyle, buttonStyle;
 
     // ---------- data ----------
     class Item
@@ -124,53 +116,7 @@ public class GeometricAskPanel : MonoBehaviour
         { "rug", new[] { RT.PlaneOrRug } }, { "carpet", new[] { RT.PlaneOrRug } }, { "mat", new[] { RT.PlaneOrRug } }
     };
 
-    // =====================================================================================
-    // User interface
-    // =====================================================================================
-    void OnGUI()
-    {
-        if (wrapStyle == null)
-        {
-            wrapStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 18 };
-            infoStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13 };
-            fieldStyle = new GUIStyle(GUI.skin.textField) { fontSize = 18 };
-            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 18 };
-        }
-
-        float width = Mathf.Min(560f, Screen.width - 20f);
-        float x = alignRight ? Screen.width - width - 10f : 10f;
-        GUILayout.BeginArea(new Rect(x, 10, width, Screen.height - 20), GUI.skin.box);
-
-        GUILayout.Label("Ask the room (geometry)", wrapStyle);
-
-        GUI.SetNextControlName("geoQuestion");
-        question = GUILayout.TextField(question, fieldStyle, GUILayout.Height(34));
-        showObjects = GUILayout.Toggle(showObjects, " Show the objects it recognised");
-
-        bool canAsk = question.Trim().Length > 0;
-        Event e = Event.current;
-        bool enterPressed = e.type == EventType.KeyDown && e.keyCode == KeyCode.Return &&
-                            GUI.GetNameOfFocusedControl() == "geoQuestion";
-
-        GUI.enabled = canAsk;
-        bool clicked = GUILayout.Button("Ask", buttonStyle, GUILayout.Height(36));
-        GUI.enabled = true;
-
-        if (canAsk && (clicked || enterPressed))
-        {
-            if (enterPressed) e.Use();
-            Run(question.Trim());
-        }
-
-        GUILayout.Space(8);
-        GUILayout.Label(answer, wrapStyle);
-        GUILayout.Label(info, infoStyle);
-        GUILayout.Label(showObjects ? objectList : "", infoStyle);
-
-        GUILayout.EndArea();
-    }
-
-    void Run(string q)
+    public (string Answer, string Details, string ObjectList) Ask(string question)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
@@ -180,19 +126,15 @@ public class GeometricAskPanel : MonoBehaviour
             if (u != null) user = u.transform;
         }
         if (user == null)
-        {
-            answer = "Error: drag the 'User' object into the User slot of this component.";
-            info = "";
-            return;
-        }
+            return ("The geometry method could not find the user's position.", "", "");
 
-        List<Item> items = Analyse();
-        bool confident;
-        string a = Answer(q, items, out confident);
+        List<Item> items = Analyse(out int unreadableObjects);
+        string answer = Answer(question, items, out bool confident);
         sw.Stop();
 
-        answer = Cap(a) + (confident ? "" : "\n(The geometric method cannot answer this reliably.)");
-        info = sw.Elapsed.TotalMilliseconds.ToString("F1") + " ms, " + items.Count + " objects analysed";
+        answer = Cap(answer) + (confident ? "" : "\n(The geometric method cannot answer this reliably.)");
+        if (unreadableObjects > 0) answer += "\n(Some scene objects could not be analysed.)";
+        string details = sw.Elapsed.TotalMilliseconds.ToString("F1") + " ms, " + items.Count + " objects analysed";
 
         var sb = new StringBuilder();
         foreach (Item it in items.OrderBy(i => i.dist))
@@ -203,16 +145,17 @@ public class GeometricAskPanel : MonoBehaviour
                           Mathf.Max(it.dims.x, it.dims.z).ToString("F2") + " m), " +
                           it.dist.ToString("F1") + " m away");
         }
-        objectList = sb.ToString();
+        return (answer, details, sb.ToString());
     }
 
     // =====================================================================================
     // Scene analysis (uses Tim's GeometricRecognizer)
     // =====================================================================================
-    List<Item> Analyse()
+    List<Item> Analyse(out int unreadableObjects)
     {
         var items = new List<Item>();
-        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        unreadableObjects = 0;
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
         {
             string lower = root.name.ToLowerInvariant();
             bool skip = false;
@@ -220,7 +163,8 @@ public class GeometricAskPanel : MonoBehaviour
                 if (lower.Contains(s)) { skip = true; break; }
             if (skip) continue;
 
-            Item item = AnalyseRoot(root);
+            Item item = AnalyseRoot(root, out bool unreadable);
+            if (unreadable) unreadableObjects++;
             if (item != null) items.Add(item);
         }
 
@@ -240,8 +184,9 @@ public class GeometricAskPanel : MonoBehaviour
         return items;
     }
 
-    Item AnalyseRoot(GameObject root)
+    Item AnalyseRoot(GameObject root, out bool unreadable)
     {
+        unreadable = false;
         // Merge every mesh under this object into one world-space mesh, so multi-part furniture works.
         var verts = new List<Vector3>();
         var tris = new List<int>();
@@ -251,11 +196,15 @@ public class GeometricAskPanel : MonoBehaviour
             var mr = mf.GetComponent<MeshRenderer>();
             if (mr == null || !mr.enabled) continue;
 
-            Vector3[] v = mf.sharedMesh.vertices;
-            int[] t = mf.sharedMesh.triangles;
+            if (!TryReadMesh(mf.sharedMesh, out Vector3[] vertices, out int[] triangles))
+            {
+                unreadable = true;
+                return null;
+            }
+
             int offset = verts.Count;
-            foreach (Vector3 p in v) verts.Add(mf.transform.TransformPoint(p));
-            foreach (int idx in t) tris.Add(idx + offset);
+            foreach (Vector3 vertex in vertices) verts.Add(mf.transform.TransformPoint(vertex));
+            foreach (int index in triangles) tris.Add(index + offset);
         }
         if (verts.Count == 0 || tris.Count == 0) return null;
 
@@ -286,6 +235,40 @@ public class GeometricAskPanel : MonoBehaviour
             bounds = b,
             dims = dims
         };
+    }
+
+    static bool TryReadMesh(Mesh mesh, out Vector3[] vertices, out int[] triangles)
+    {
+        if (mesh.isReadable)
+        {
+            vertices = mesh.vertices;
+            triangles = mesh.triangles;
+            return true;
+        }
+
+#if UNITY_EDITOR
+        // Room2's imported furniture can be inspected in the Editor without altering its import settings.
+        using var snapshot = MeshUtility.AcquireReadOnlyMeshData(mesh);
+        var data = snapshot[0];
+        using var positions = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
+        data.GetVertices(positions);
+        vertices = positions.ToArray();
+        var indices = new List<int>();
+        for (int submesh = 0; submesh < data.subMeshCount; submesh++)
+        {
+            var section = data.GetSubMesh(submesh);
+            if (section.topology != MeshTopology.Triangles) continue;
+            using var sectionIndices = new NativeArray<int>(section.indexCount, Allocator.Temp);
+            data.GetIndices(sectionIndices, submesh);
+            indices.AddRange(sectionIndices);
+        }
+        triangles = indices.ToArray();
+        return true;
+#else
+        vertices = null;
+        triangles = null;
+        return false;
+#endif
     }
 
     static string ColourName(GameObject root)

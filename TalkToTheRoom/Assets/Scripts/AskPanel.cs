@@ -1,6 +1,6 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke Byca], [23/11/26]
-// The DeepSeek input controls, voice confirmation, and spoken replies were AI-assisted with OpenAI Codex.
+// The question controls, method switch, voice confirmation, and spoken replies were AI-assisted with OpenAI Codex.
 
 using System;
 using System.Collections;
@@ -19,8 +19,12 @@ public class AskPanel : MonoBehaviour
     public SpatialLlmClient client;
     public SceneCapture capture;
 
+    [Header("Geometry in this room")]
+    public GeometricAskPanel geometry;
+
+    private enum AnswerMethod { Model, Geometry }
+
     private const float PanelWidth = 440f;
-    private const float PanelHeight = 248f;
     private const int RecordingLimitSeconds = 20;
     private const string ConfirmationPrompt = "Say send the question, or cancel the question.";
     private const string VoicePreference = "TalkToTheRoom.ReplyVoice";
@@ -30,6 +34,8 @@ public class AskPanel : MonoBehaviour
         ("Daniel", "Daniel (UK)"),
         ("Samantha", "Samantha (US)")
     };
+    private static readonly Color32 SelectedColor = new Color32(39, 101, 166, 255);
+    private static readonly Color32 ButtonColor = new Color32(56, 68, 87, 255);
 
     private Canvas canvas;
     private InputField questionField;
@@ -38,9 +44,17 @@ public class AskPanel : MonoBehaviour
     private Text rearLabel;
     private Text answerLabel;
     private Text infoLabel;
+    private Button modelButton;
+    private Button geometryButton;
+    private AnswerMethod answerMethod;
     private Button settingsButton;
     private Text settingsLabel;
     private GameObject settingsPanel;
+    private Button rearButton;
+    private Button objectsButton;
+    private Text objectsButtonLabel;
+    private ScrollRect objectsPanel;
+    private Text objectsLabel;
     private Text voiceLabel;
     private Image[] voiceChoices;
     private int selectedVoice;
@@ -55,6 +69,9 @@ public class AskPanel : MonoBehaviour
     private bool busy;
     private bool includeRear;
 
+    private bool CanUseModel => client != null && capture != null && capture.frontCamera != null;
+    private bool CanUseSelectedMethod => answerMethod == AnswerMethod.Geometry ? geometry != null : CanUseModel;
+
     private void Start()
     {
         if (EventSystem.current == null)
@@ -65,6 +82,9 @@ public class AskPanel : MonoBehaviour
 
         var ui = new GameObject("Ask the room UI", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
         canvas = ui.GetComponent<Canvas>();
+        speakReplies = Application.platform == RuntimePlatform.OSXEditor;
+        bool showMicrophone = speakReplies && client != null && client.UsesDeepSeek;
+        float panelHeight = showMicrophone ? 348 : 273;
 
 #if UNITY_VISIONOS && !UNITY_EDITOR
         canvas.renderMode = RenderMode.WorldSpace;
@@ -73,7 +93,7 @@ public class AskPanel : MonoBehaviour
         ui.transform.localPosition = new Vector3(-0.28f, 0.18f, 1f);
         ui.transform.localScale = Vector3.one * 0.001f;
         var canvasRect = (RectTransform)ui.transform;
-        canvasRect.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+        canvasRect.sizeDelta = new Vector2(PanelWidth, panelHeight);
 #else
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 10;
@@ -84,20 +104,30 @@ public class AskPanel : MonoBehaviour
 
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var panel = AddImage("Question panel", ui.transform, new Color32(22, 28, 38, 244));
-        speakReplies = Application.platform == RuntimePlatform.OSXEditor;
-        bool showMicrophone = speakReplies && client != null && client.UsesDeepSeek;
-        float panelHeight = showMicrophone ? 280 : 205;
         SetRect(panel.rectTransform, 12, 12, PanelWidth, panelHeight);
 
         var title = AddText("Title", panel.transform, font, 20, TextAnchor.MiddleLeft);
         SetRect(title.rectTransform, 14, 7, PanelWidth - 140, 30);
         title.fontStyle = FontStyle.Bold;
-        title.text = client != null && client.UsesDeepSeek ? "Ask the room (DeepSeek)" : "Ask the room";
+        title.text = "Ask the room";
+
+        const float methodWidth = (PanelWidth - 36) / 2;
+        string modelName = client != null && client.UsesDeepSeek ? "DeepSeek" : "Gemini";
+        modelButton = AddButton(modelName, panel.transform, font, ButtonColor, out Text modelLabel);
+        SetRect((RectTransform)modelButton.transform, 14, 43, methodWidth, 60);
+        modelLabel.text = modelName;
+        modelButton.onClick.AddListener(() => SelectMethod(AnswerMethod.Model));
+
+        geometryButton = AddButton("Geometry", panel.transform, font, ButtonColor, out Text geometryLabel);
+        SetRect((RectTransform)geometryButton.transform, 22 + methodWidth, 43, methodWidth, 60);
+        geometryLabel.text = "Geometry";
+        geometryButton.onClick.AddListener(() => SelectMethod(AnswerMethod.Geometry));
+        answerMethod = !CanUseModel && geometry != null ? AnswerMethod.Geometry : AnswerMethod.Model;
 
         AddSettings(panel.transform, font, panelHeight);
 
         var fieldImage = AddImage("Question input", panel.transform, new Color32(45, 56, 70, 255));
-        SetRect(fieldImage.rectTransform, 14, 43, PanelWidth - 124, 37);
+        SetRect(fieldImage.rectTransform, 14, 111, PanelWidth - 124, 37);
         questionField = fieldImage.gameObject.AddComponent<InputField>();
         questionField.targetGraphic = fieldImage;
         questionField.lineType = InputField.LineType.SingleLine;
@@ -118,15 +148,15 @@ public class AskPanel : MonoBehaviour
 
         if (showMicrophone)
         {
-            microphoneButton = AddButton("Voice question", panel.transform, font, new Color32(39, 101, 166, 255), out microphoneLabel);
-            SetRect((RectTransform)microphoneButton.transform, 14, 92, PanelWidth - 28, 60);
+            microphoneButton = AddButton("Voice question", panel.transform, font, SelectedColor, out microphoneLabel);
+            SetRect((RectTransform)microphoneButton.transform, 14, 160, PanelWidth - 28, 60);
             microphoneLabel.fontSize = 21;
             microphoneButton.onClick.AddListener(ToggleVoiceQuestion);
             placeholder.text = "Type a question";
         }
 
-        askButton = AddButton("Ask", panel.transform, font, new Color32(56, 68, 87, 255), out askLabel);
-        SetRect((RectTransform)askButton.transform, PanelWidth - 102, 43, 88, 37);
+        askButton = AddButton("Ask", panel.transform, font, ButtonColor, out askLabel);
+        SetRect((RectTransform)askButton.transform, PanelWidth - 102, 111, 88, 37);
         askButton.onClick.AddListener(() => SubmitQuestion(questionField.text));
 
         questionField.onValueChanged.AddListener(_ => UpdateInputControls());
@@ -134,7 +164,7 @@ public class AskPanel : MonoBehaviour
             questionField.onSubmit.AddListener(SubmitQuestion);
 
         answerLabel = AddText("Answer", panel.transform, font, 17, TextAnchor.UpperLeft);
-        SetRect(answerLabel.rectTransform, 14, showMicrophone ? 165 : 94, PanelWidth - 28, 76);
+        SetRect(answerLabel.rectTransform, 14, showMicrophone ? 233 : 162, PanelWidth - 28, 76);
         answerLabel.resizeTextForBestFit = true;
         answerLabel.resizeTextMinSize = 13;
         answerLabel.resizeTextMaxSize = 17;
@@ -145,12 +175,36 @@ public class AskPanel : MonoBehaviour
         SetRect(infoLabel.rectTransform, 14, panelHeight - 39, PanelWidth - 28, 31);
         infoLabel.color = new Color32(185, 199, 212, 255);
         infoLabel.supportRichText = false;
+        UpdateMethodControls();
         UpdateInputControls();
+    }
+
+    private void SelectMethod(AnswerMethod method)
+    {
+        if (busy || voiceInputBusy || method == answerMethod) return;
+
+        answerMethod = method;
+        StopSpeaking();
+        answerLabel.text = "";
+        infoLabel.text = "";
+        SetObjectList("");
+        ShowObjectList(false);
+        UpdateMethodControls();
+        UpdateInputControls();
+    }
+
+    private void UpdateMethodControls()
+    {
+        bool useGeometry = answerMethod == AnswerMethod.Geometry;
+        modelButton.image.color = useGeometry ? ButtonColor : SelectedColor;
+        geometryButton.image.color = useGeometry ? SelectedColor : ButtonColor;
+        rearButton.gameObject.SetActive(!useGeometry);
+        objectsButton.gameObject.SetActive(useGeometry);
     }
 
     private void AddSettings(Transform panel, Font font, float panelHeight)
     {
-        settingsButton = AddButton("Settings", panel, font, new Color32(56, 68, 87, 255), out settingsLabel);
+        settingsButton = AddButton("Settings", panel, font, ButtonColor, out settingsLabel);
         SetRect((RectTransform)settingsButton.transform, PanelWidth - 118, 8, 104, 28);
         settingsButton.onClick.AddListener(() => SetSettingsVisible(!settingsPanel.activeSelf));
 
@@ -158,20 +212,35 @@ public class AskPanel : MonoBehaviour
         SetRect(background.rectTransform, 0, panelHeight + 8, PanelWidth, speakReplies ? 123 : 53);
         settingsPanel = background.gameObject;
 
-        var rearButton = AddButton("Rear view", background.transform, font, new Color32(56, 68, 87, 255), out rearLabel);
+        rearButton = AddButton("Rear view", background.transform, font, ButtonColor, out rearLabel);
         SetRect((RectTransform)rearButton.transform, 14, 10, 164, 33);
         rearButton.onClick.AddListener(ToggleRearView);
         rearButton.interactable = capture != null && capture.rearCamera != null;
         rearLabel.text = "Rear view: Off";
 
+        objectsButton = AddButton("Recognised objects", background.transform, font, ButtonColor, out objectsButtonLabel);
+        SetRect((RectTransform)objectsButton.transform, 14, 10, 164, 33);
+        objectsButton.onClick.AddListener(() => ShowObjectList(!objectsPanel.gameObject.activeSelf));
+
         if (speakReplies)
         {
-            var voiceButton = AddButton("Voice replies", background.transform, font, new Color32(56, 68, 87, 255), out voiceLabel);
+            var voiceButton = AddButton("Voice replies", background.transform, font, ButtonColor, out voiceLabel);
             SetRect((RectTransform)voiceButton.transform, 186, 10, 164, 33);
             voiceButton.onClick.AddListener(ToggleVoiceReplies);
             voiceLabel.text = "Reply audio: On";
             AddVoiceChoices(background.transform, font);
         }
+
+        var objectList = AddImage("Recognised objects", panel, new Color32(22, 28, 38, 244));
+        objectList.gameObject.AddComponent<RectMask2D>();
+        objectsPanel = objectList.gameObject.AddComponent<ScrollRect>();
+        objectsPanel.horizontal = false;
+        objectsPanel.movementType = ScrollRect.MovementType.Clamped;
+        objectsLabel = AddText("Object list", objectList.transform, font, 14, TextAnchor.UpperLeft);
+        objectsLabel.supportRichText = false;
+        objectsPanel.content = objectsLabel.rectTransform;
+        SetObjectList("");
+        ShowObjectList(false);
         SetSettingsVisible(false);
     }
 
@@ -179,6 +248,24 @@ public class AskPanel : MonoBehaviour
     {
         settingsPanel.SetActive(visible);
         settingsLabel.text = visible ? "Close" : "Settings";
+        var settingsRect = (RectTransform)settingsPanel.transform;
+        float top = -settingsRect.anchoredPosition.y + (visible ? settingsRect.rect.height + 8 : 0);
+        SetRect((RectTransform)objectsPanel.transform, 0, top, PanelWidth, 192);
+    }
+
+    private void SetObjectList(string text)
+    {
+        objectsLabel.text = text;
+        SetRect(objectsLabel.rectTransform, 10, 8, PanelWidth - 20, 0);
+        objectsLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, objectsLabel.preferredHeight + 8);
+        objectsButton.interactable = text.Length > 0;
+    }
+
+    private void ShowObjectList(bool show)
+    {
+        objectsPanel.gameObject.SetActive(show);
+        objectsButtonLabel.text = show ? "Hide recognised objects" : "Show recognised objects";
+        if (show) objectsPanel.verticalNormalizedPosition = 1;
     }
 
     private void ToggleRearView()
@@ -227,7 +314,7 @@ public class AskPanel : MonoBehaviour
     private void UpdateVoiceChoices()
     {
         for (int i = 0; i < voiceChoices.Length; i++)
-            voiceChoices[i].color = i == selectedVoice ? new Color32(39, 101, 166, 255) : new Color32(56, 68, 87, 255);
+            voiceChoices[i].color = i == selectedVoice ? SelectedColor : ButtonColor;
     }
 
     private bool SpeakText(string reply)
@@ -293,7 +380,7 @@ public class AskPanel : MonoBehaviour
             return;
         }
 
-        if (busy || client == null || capture == null || capture.frontCamera == null) return;
+        if (busy || !CanUseSelectedMethod) return;
         StopSpeaking();
         SetSettingsVisible(false);
         questionField.DeactivateInputField();
@@ -471,8 +558,7 @@ public class AskPanel : MonoBehaviour
 
     private void SubmitQuestion(string question)
     {
-        if (busy || voiceInputBusy || string.IsNullOrWhiteSpace(question) || client == null ||
-            capture == null || capture.frontCamera == null)
+        if (busy || voiceInputBusy || string.IsNullOrWhiteSpace(question) || !CanUseSelectedMethod)
             return;
 
         questionField.DeactivateInputField();
@@ -484,12 +570,14 @@ public class AskPanel : MonoBehaviour
     {
         questionField.interactable = !voiceInputBusy;
         askButton.interactable = !busy && !voiceInputBusy && !string.IsNullOrWhiteSpace(questionField.text) &&
-            client != null && capture != null && capture.frontCamera != null;
+            CanUseSelectedMethod;
         askLabel.text = busy ? "Asking..." : "Ask";
         settingsButton.interactable = !voiceInputBusy;
+        modelButton.interactable = !busy && !voiceInputBusy && CanUseModel;
+        geometryButton.interactable = !busy && !voiceInputBusy && geometry != null;
         if (microphoneButton != null)
         {
-            microphoneButton.interactable = !busy;
+            microphoneButton.interactable = !busy && CanUseSelectedMethod;
             microphoneLabel.text = voiceInputBusy ? "Cancel voice question" : "Speak a question";
         }
     }
@@ -504,6 +592,17 @@ public class AskPanel : MonoBehaviour
 
         try
         {
+            if (answerMethod == AnswerMethod.Geometry)
+            {
+                ShowObjectList(false);
+                SetObjectList("");
+                yield return null;
+                var geometryResult = geometry.Ask(question);
+                ShowAnswer(geometryResult.Answer, geometryResult.Details);
+                SetObjectList(geometryResult.ObjectList);
+                yield break;
+            }
+
             yield return new WaitForEndOfFrame();
 
             var images = new List<(string label, string base64Jpeg)>();
@@ -526,9 +625,8 @@ public class AskPanel : MonoBehaviour
             if (result != null && result.ok)
             {
                 string reply = result.answer + (result.uncertain ? "\n(The model says it is not certain.)" : "");
-                answerLabel.text = reply;
-                infoLabel.text = (result.latencyMs / 1000.0).ToString("F1") + " s, " + result.promptTokens + " prompt tokens";
-                if (speakReplies && !string.IsNullOrWhiteSpace(reply)) SpeakText(reply);
+                string details = (result.latencyMs / 1000.0).ToString("F1") + " s, " + result.promptTokens + " prompt tokens";
+                ShowAnswer(reply, details);
             }
             else
             {
@@ -542,6 +640,13 @@ public class AskPanel : MonoBehaviour
             busy = false;
             UpdateInputControls();
         }
+    }
+
+    private void ShowAnswer(string reply, string details)
+    {
+        answerLabel.text = reply;
+        infoLabel.text = details;
+        if (speakReplies && !string.IsNullOrWhiteSpace(reply)) SpeakText(reply);
     }
 
     private void OnDisable()

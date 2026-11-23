@@ -152,7 +152,6 @@ MonoBehaviour:
   useMaterialColours: 1
   sideMargin: 0.5
   doorwayZoneDepth: 0.8
-  alignRight: 1
   ignoreNameContains:
   - wall
   - floor
@@ -1045,6 +1044,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AskPanel
   client: {fileID: 1046345797}
   capture: {fileID: 1046345796}
+  geometry: {fileID: 152327009}
 --- !u!1 &1129936402
 GameObject:
   m_ObjectHideFlags: 0

@@ -1050,6 +1050,7 @@ GameObject:
   - component: {fileID: 1046345796}
   - component: {fileID: 1046345795}
   - component: {fileID: 1046345799}
+  - component: {fileID: 1046345800}
   m_Layer: 0
   m_Name: Expiriment
   m_TagString: Untagged
@@ -1139,6 +1140,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AskPanel
   client: {fileID: 1046345797}
   capture: {fileID: 1046345796}
+  geometry: {fileID: 1046345800}
+--- !u!114 &1046345800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1046345794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff74ea61648df41a8b858eed2b676f87, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GeometricAskPanel
+  user: {fileID: 453688535}
+  useMaterialColours: 1
+  sideMargin: 0.5
+  doorwayZoneDepth: 0.8
+  ignoreNameContains:
+  - wall
+  - floor
+  - ground
+  - ceiling
+  - user
+  - expir
+  - experiment
+  - light
+  - camera
 --- !u!1001 &1197212421
 PrefabInstance:
   m_ObjectHideFlags: 0
