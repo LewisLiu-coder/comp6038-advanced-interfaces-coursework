@@ -1,6 +1,7 @@
 // AI-GENERATED STARTING POINT (Claude, Anthropic) - keep this label for the COMP6038 AI-use disclosure.
 // Reviewed and modified by: [Luke byca], [09/11/2026]
 // The DeepSeek adapter was AI-assisted with OpenAI Codex on 23 November 2026.
+// The DeepSeek speech transcription request was also AI-assisted with OpenAI Codex.
 //
 // Sends one or more images and a spatial question to the selected API and parses its JSON answer.
  
@@ -16,6 +17,7 @@ using UnityEngine.Networking;
 public class SpatialLlmClient : MonoBehaviour
 {
     private const string DeepSeekUrl = "https://api.deepseek.com/chat/completions";
+    private const string DeepSeekSpeechUrl = "https://api.deepseek.com/v1/tools/asr";
     private const string DeepSeekModel = "deepseek-flash";
     private const string DeepSeekKeyVariable = "DEEPSEEK_API_KEY";
 
@@ -83,7 +85,7 @@ public class SpatialLlmClient : MonoBehaviour
     {
         var result = new LlmResult();
  
-        string key = ReadCredential(result);
+        string key = ReadCredential(out result.error);
         if (string.IsNullOrEmpty(key))
         {
             done(result);
@@ -149,23 +151,75 @@ public class SpatialLlmClient : MonoBehaviour
         done(result);
     }
 
-    private string ReadCredential(LlmResult result)
+    public IEnumerator Transcribe(byte[] wav, Action<string, string> done)
+    {
+        if (!UsesDeepSeek)
+        {
+            done(null, "Configure DeepSeek to use voice input in the Unity Editor.");
+            yield break;
+        }
+
+        string key = ReadCredential(out string credentialError);
+        if (string.IsNullOrEmpty(key))
+        {
+            done(null, credentialError);
+            yield break;
+        }
+
+        var sections = new List<IMultipartFormSection>
+        {
+            new MultipartFormFileSection("file", wav, "question.wav", "audio/wav")
+        };
+        using var request = UnityWebRequest.Post(DeepSeekSpeechUrl, sections);
+        request.SetRequestHeader("Authorization", "Bearer " + key);
+        request.timeout = timeoutSeconds;
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            string detail = request.responseCode == 0
+                ? request.error
+                : "HTTP " + request.responseCode;
+            done(null, "Transcription failed (" + detail + ").");
+            yield break;
+        }
+
+        string transcript = null;
+        string error = null;
+        try
+        {
+            var text = JObject.Parse(request.downloadHandler.text)["text"];
+            if (text?.Type == JTokenType.String) transcript = ((string)text).Trim();
+            if (string.IsNullOrWhiteSpace(transcript)) error = "No speech was recognised. Try recording again.";
+        }
+        catch (Newtonsoft.Json.JsonException)
+        {
+            error = "DeepSeek returned an unreadable transcript.";
+        }
+        done(transcript, error);
+    }
+
+    private string ReadCredential(out string error)
     {
         try
         {
             string key = GetApiKey();
-            if (!string.IsNullOrEmpty(key)) return key;
-            result.error = UsesDeepSeek
+            if (!string.IsNullOrEmpty(key))
+            {
+                error = "";
+                return key;
+            }
+            error = UsesDeepSeek
                 ? "No DeepSeek API key found. Set DEEPSEEK_API_KEY or save a key in " + DeepSeekKeyPath
                 : "No API key found. Set GEMINI_API_KEY or create api_key.txt in the project root.";
         }
         catch (IOException)
         {
-            result.error = "Could not read the local API key file.";
+            error = "Could not read the local API key file.";
         }
         catch (UnauthorizedAccessException)
         {
-            result.error = "The editor could not access the local API key file.";
+            error = "The editor could not access the local API key file.";
         }
         return null;
     }
