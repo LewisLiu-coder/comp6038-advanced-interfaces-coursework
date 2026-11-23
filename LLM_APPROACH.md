@@ -49,6 +49,18 @@ DeepSeek experiment output is stored locally in the ignored `Results/DeepSeek/` 
 
 AI-use disclosure: OpenAI Codex assisted with the initial DeepSeek adapter, provider label, and local experiment configuration on 23 November 2026. See the [DeepSeek vision API documentation](https://api-docs.deepseek.com/guides/vision/).
 
+#### Verification on 23 November 2026
+
+The macOS Unity Editor sent the Room2 front image and the question “What is to the right of the table?” through `SpatialLlmClient`. DeepSeek returned a structured answer identifying the red armchair.
+
+For the [scored 27-question run](TalkToTheRoom/Results/deepseek_results_2026-11-23.csv), the same API request format was used directly with the saved screenshots and scene prompts from commit `56af530`. Each question was asked once with `deepseek-flash`, temperature 0, and thinking disabled. Questions marked `needs_rear` included both views. All 27 requests returned parseable responses. The answers were checked against the reference answers by meaning. Only fully correct answers counted toward accuracy. Additional errors outside the question, such as the direction in `R1-Q10`, are noted in the CSV.
+
+| Room | Fully correct | Partial | Incorrect |
+|---|---:|---:|---:|
+| Room1 | 15 | 0 | 2 |
+| Room2 | 8 | 1 | 1 |
+| Total | 23 (85.2%) | 1 | 3 |
+
 ## 4. Test set
 
 - **Room1:** 17 questions (R1-Q01 to R1-Q17) covering relative position, proximity, behind-me (rear camera), doorway, counting, existence and unanswerable (objects that do not exist).
