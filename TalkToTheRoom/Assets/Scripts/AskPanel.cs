@@ -59,7 +59,7 @@ public class AskPanel : MonoBehaviour
     {
         if (EventSystem.current == null)
         {
-            var events = new GameObject("Room1 Question Events", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            var events = new GameObject("Room Question Events", typeof(EventSystem), typeof(InputSystemUIInputModule));
             events.transform.SetParent(transform, false);
         }
 
