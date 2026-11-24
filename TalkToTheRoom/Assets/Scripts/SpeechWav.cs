@@ -10,15 +10,19 @@ internal static class SpeechWav
 
     public static byte[] Encode(AudioClip clip, int frames, int offsetFrames = 0)
     {
-        if (clip.frequency != SampleRate || frames < SampleRate / 5 ||
-            offsetFrames < 0 || frames > clip.samples - offsetFrames)
+        int sourceRate = clip.frequency;
+        if (sourceRate <= 0 || frames <= 0 || offsetFrames < 0 ||
+            frames > clip.samples - offsetFrames)
             return null;
+
+        int outputFrames = (int)((long)frames * SampleRate / sourceRate);
+        if (outputFrames < SampleRate / 5) return null;
 
         int channels = clip.channels;
         var samples = new float[frames * channels];
         if (!clip.GetData(samples, offsetFrames)) return null;
 
-        int dataLength = frames * sizeof(short);
+        int dataLength = outputFrames * sizeof(short);
         using var stream = new MemoryStream(44 + dataLength);
         using var writer = new BinaryWriter(stream);
         writer.Write(Encoding.ASCII.GetBytes("RIFF"));
@@ -35,12 +39,19 @@ internal static class SpeechWav
         writer.Write(dataLength);
 
         float peak = 0f;
-        for (int frame = 0; frame < frames; frame++)
+        for (int frame = 0; frame < outputFrames; frame++)
         {
+            int first = (int)((long)frame * sourceRate / SampleRate);
+            int end = (int)((long)(frame + 1) * sourceRate / SampleRate);
+            int framesToAverage = Mathf.Max(1, end - first);
+            int firstSample = first * channels;
+            int sampleCount = framesToAverage * channels;
+
+            // Average the source frames in this time interval while mixing to mono.
             float mono = 0f;
-            for (int channel = 0; channel < channels; channel++)
-                mono += samples[frame * channels + channel];
-            mono /= channels;
+            for (int i = 0; i < sampleCount; i++)
+                mono += samples[firstSample + i];
+            mono /= sampleCount;
             peak = Mathf.Max(peak, Mathf.Abs(mono));
             writer.Write((short)Mathf.RoundToInt(Mathf.Clamp(mono, -1f, 1f) * short.MaxValue));
         }
@@ -50,8 +61,9 @@ internal static class SpeechWav
 
 internal sealed class SpeechPauseDetector
 {
-    private const int WindowFrames = SpeechWav.SampleRate / 50;
     private const float SpeechRmsSquared = 0.012f * 0.012f;
+    private readonly int sampleRate;
+    private readonly int windowFrames;
     private readonly float[] window;
     private int nextFrame;
     private int candidateStart;
@@ -61,32 +73,34 @@ internal sealed class SpeechPauseDetector
     public int StartFrame { get; private set; } = -1;
     public int EndFrame => lastVoiceFrame;
     public bool HasSpeech => StartFrame >= 0;
-    public float SilenceSeconds => (nextFrame - lastVoiceFrame) / (float)SpeechWav.SampleRate;
+    public float SilenceSeconds => (nextFrame - lastVoiceFrame) / (float)sampleRate;
 
-    public SpeechPauseDetector(int channels)
+    public SpeechPauseDetector(int sampleRate, int channels)
     {
-        window = new float[WindowFrames * channels];
+        this.sampleRate = sampleRate;
+        windowFrames = Mathf.Max(1, sampleRate / 50);
+        window = new float[windowFrames * channels];
     }
 
     public void Inspect(AudioClip clip, int availableFrames)
     {
-        while (nextFrame + WindowFrames <= availableFrames && clip.GetData(window, nextFrame))
+        while (nextFrame + windowFrames <= availableFrames && clip.GetData(window, nextFrame))
         {
             float energy = 0f;
             foreach (float sample in window) energy += sample * sample;
 
             if (energy / window.Length >= SpeechRmsSquared)
             {
-                if (candidateWindows == 0 || nextFrame - lastVoiceFrame > 8 * WindowFrames)
+                if (candidateWindows == 0 || nextFrame - lastVoiceFrame > 8 * windowFrames)
                 {
                     candidateStart = nextFrame;
                     candidateWindows = 0;
                 }
                 candidateWindows++;
                 if (!HasSpeech && candidateWindows >= 3) StartFrame = candidateStart;
-                lastVoiceFrame = nextFrame + WindowFrames;
+                lastVoiceFrame = nextFrame + windowFrames;
             }
-            nextFrame += WindowFrames;
+            nextFrame += windowFrames;
         }
     }
 }

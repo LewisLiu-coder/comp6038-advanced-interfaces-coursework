@@ -26,7 +26,7 @@ public class AskPanel : MonoBehaviour
 
     private const float PanelWidth = 440f;
     private const int RecordingLimitSeconds = 20;
-    private const string ConfirmationPrompt = "Say send the question, or cancel the question.";
+    private const string ConfirmationPrompt = "Say send or cancel.";
     private const string VoicePreference = "TalkToTheRoom.ReplyVoice";
     private static readonly (string Name, string Label)[] ReplyVoices =
     {
@@ -441,9 +441,15 @@ public class AskPanel : MonoBehaviour
                     break;
                 }
 
-                infoLabel.text = attempt == 0 ? "Confirmation unclear. Listen for the prompt and try again." :
-                    "No confirmation received. Review the text and select Ask to send.";
-                prompt = "I didn't catch that. " + ConfirmationPrompt;
+                if (attempt == 0)
+                {
+                    infoLabel.text = "Confirmation unclear. Wait for Listening, then say Send or Cancel.";
+                    prompt = "I didn't catch that. " + ConfirmationPrompt;
+                }
+                else if (!string.IsNullOrWhiteSpace(command))
+                {
+                    infoLabel.text = "Confirmation unclear. Review the text and select Ask to send.";
+                }
             }
         }
         finally
@@ -464,14 +470,13 @@ public class AskPanel : MonoBehaviour
         if (string.IsNullOrWhiteSpace(text)) return Confirmation.None;
         string command = Regex.Replace(text.ToLowerInvariant(), @"[\p{P}\s]+", " ").Trim();
 
+        // Transcripts can repeat the instruction. Only accept complete send instructions.
+        const string sendInstruction = @"send(?: (?:it|(?:(?:the|this|a|my) )?questions?))?";
+        if (Regex.IsMatch(command, $@"\A(?:please )?{sendInstruction}(?: {sendInstruction})*(?: please)?\z"))
+            return Confirmation.Send;
+
         switch (command)
         {
-            case "send":
-            case "send the question":
-            case "send this question":
-            case "please send the question":
-            case "send the question please":
-                return Confirmation.Send;
             case "cancel":
             case "cancel the question":
             case "cancel this question":
@@ -479,6 +484,8 @@ public class AskPanel : MonoBehaviour
             case "cancel the question please":
             case "don t send":
             case "don t send the question":
+            case "do not send":
+            case "do not send the question":
                 return Confirmation.Cancel;
         }
         return command.Replace(" ", "") switch
@@ -498,16 +505,21 @@ public class AskPanel : MonoBehaviour
         }
 
         int timeLimit = confirmation ? 12 : RecordingLimitSeconds;
-        recording = Microphone.Start(null, false, timeLimit, SpeechWav.SampleRate);
+        Microphone.GetDeviceCaps(null, out int minimumRate, out int maximumRate);
+        int captureRate = AudioSettings.outputSampleRate;
+        if (captureRate <= 0) captureRate = SpeechWav.SampleRate;
+        if (minimumRate > 0) captureRate = Mathf.Max(captureRate, minimumRate);
+        if (maximumRate > 0) captureRate = Mathf.Min(captureRate, maximumRate);
+        recording = Microphone.Start(null, false, timeLimit, captureRate);
         if (recording == null)
         {
             infoLabel.text = "Could not start the microphone. Allow access for Unity and try again.";
             yield break;
         }
 
-        infoLabel.text = confirmation ? "Listening: “send the question” or “cancel the question”." :
+        infoLabel.text = confirmation ? "Listening for confirmation. Say Send or Cancel." :
             "Listening. Pause when you finish.";
-        var detector = new SpeechPauseDetector(recording.channels);
+        var detector = new SpeechPauseDetector(recording.frequency, recording.channels);
         int recordedFrames = 0;
         double start = Time.realtimeSinceStartupAsDouble;
         double waitForSpeech = confirmation ? 8 : 7;
@@ -524,7 +536,7 @@ public class AskPanel : MonoBehaviour
         byte[] wav = null;
         if (detector.HasSpeech)
         {
-            int padding = SpeechWav.SampleRate / 5;
+            int padding = recording.frequency / 5;
             int first = Mathf.Max(0, detector.StartFrame - padding);
             int last = Mathf.Min(recordedFrames, detector.EndFrame + padding);
             wav = SpeechWav.Encode(recording, last - first, first);
