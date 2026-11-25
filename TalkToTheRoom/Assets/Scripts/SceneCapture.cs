@@ -18,6 +18,9 @@ public class SceneCapture : MonoBehaviour
     public int height = 768;
     [Range(1, 100)] public int jpgQuality = 85;
 
+    [Tooltip("Layers visible during play but omitted from question images.")]
+    [SerializeField] private LayerMask previewOnlyLayers;
+
     public string Capture(Camera cam, string savePath = null)
     {
         if (cam == null) throw new ArgumentNullException(nameof(cam));
@@ -26,22 +29,30 @@ public class SceneCapture : MonoBehaviour
         var previousTarget = cam.targetTexture;
         var previousActive = RenderTexture.active;
 
-        cam.targetTexture = rt;
-        cam.Render();                  // works even if the camera component is disabled
+        int previousCullingMask = cam.cullingMask;
+        Texture2D tex = null;
+        byte[] jpg;
+        try
+        {
+            cam.cullingMask = previousCullingMask & ~previewOnlyLayers.value;
+            cam.targetTexture = rt;
+            cam.Render();                  // works even if the camera component is disabled
 
-        RenderTexture.active = rt;
-        var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-        tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-        tex.Apply();
-
-        cam.targetTexture = previousTarget;
-        RenderTexture.active = previousActive;
-
-        byte[] jpg = tex.EncodeToJPG(jpgQuality);
-
-        Destroy(tex);
-        rt.Release();
-        Destroy(rt);
+            RenderTexture.active = rt;
+            tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            jpg = tex.EncodeToJPG(jpgQuality);
+        }
+        finally
+        {
+            cam.cullingMask = previousCullingMask;
+            cam.targetTexture = previousTarget;
+            RenderTexture.active = previousActive;
+            Destroy(tex);
+            rt.Release();
+            Destroy(rt);
+        }
 
         if (!string.IsNullOrEmpty(savePath))
         {

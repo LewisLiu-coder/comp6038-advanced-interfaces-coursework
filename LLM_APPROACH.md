@@ -61,6 +61,19 @@ For the [scored 27-question run](TalkToTheRoom/Results/deepseek_results_2026-11-
 | Room2 | 8 | 1 | 1 |
 | Total | 23 (85.2%) | 1 | 3 |
 
+#### Revised Room2 evaluation on 25 November 2026
+
+Each method answered the same 16 questions once on the revised layout in the macOS Unity Editor. Geometry used scene meshes. DeepSeek used the front screenshot for every question and the rear screenshot when the case required it.
+
+| Method | Correct | Partial | Incorrect |
+| --- | ---: | ---: | ---: |
+| Geometry | 8 | 1 | 7 |
+| DeepSeek | 14 | 1 | 1 |
+
+The [full test document](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) records the reference answers, actual replies and grades. The [case data](TalkToTheRoom/Results/room2-revised-2026-11-25/results.json) includes DeepSeek request timings. The [front](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_front.jpg) and [rear](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_rear.jpg) images are the exact inputs used for the revised run.
+
+The release check covered Unity Editor text questions, front and rear image capture, local microphone capture, and send and cancel with synthetic speech. Play to Device streamed the revised Room2 and its working Geometry panel to the visionOS simulator. Physical-headset interaction was outside this check.
+
 ## 4. Test set
 
 - **Room1:** 17 questions (R1-Q01 to R1-Q17) covering relative position, proximity, behind-me (rear camera), doorway, counting, existence and unanswerable (objects that do not exist).

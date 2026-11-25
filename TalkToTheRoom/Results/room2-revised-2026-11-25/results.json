@@ -1,0 +1,302 @@
+{
+  "date": "2026-11-25",
+  "layout": "revised Room2",
+  "unity_version": "6000.6.2f1",
+  "environment": "macOS Unity Editor",
+  "deepseek_model": "deepseek-flash",
+  "runs_per_method": 1,
+  "deepseek_images": {
+    "Room2_front.jpg": "68f359c894a914fe6bd3d58a52715202c943f989a8e6bc7819f0d7c0c2d8be7c",
+    "Room2_rear.jpg": "baf2e68721f8d97b55b626fa6ebb943aef9e17c0c922b7e993620a5af1b7308e"
+  },
+  "cases": [
+    {
+      "id": "R2-Q01",
+      "scene": "Room2",
+      "type": "relative_position",
+      "question": "Is the red armchair to the left or right of the round coffee table?",
+      "expected": "right",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "I can't find a red armchair in the scene.\n(The geometric method cannot answer this reliably.)",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "The red armchair is to the right of the round coffee table.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1305.948
+      }
+    },
+    {
+      "id": "R2-Q02",
+      "scene": "Room2",
+      "type": "relative_position",
+      "question": "Is the sofa to the left or the right of the armchair?",
+      "expected": "left",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "I can't find a sofa in the scene.\n(The geometric method cannot answer this reliably.)",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "The sofa is to your left, and the armchair is to your right.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1344.844
+      }
+    },
+    {
+      "id": "R2-Q03",
+      "scene": "Room2",
+      "type": "proximity",
+      "question": "Which piece of furniture is closest to me?",
+      "expected": "the round coffee table",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "The white unidentified object is closest to you, about 1.4 metres away.",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "The closest piece of furniture is the round grey coffee table in the lower left foreground, just in front of you. The blue sofa and red armchair are further away.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1413.071
+      }
+    },
+    {
+      "id": "R2-Q04",
+      "scene": "Room2",
+      "type": "proximity",
+      "question": "Which object is closest to the doorway?",
+      "expected": "the plant",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "The white unidentified object is closest to the doorway.",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "The potted flower is closest to the doorway, sitting just to the right of the opening.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1058.109
+      }
+    },
+    {
+      "id": "R2-Q05",
+      "scene": "Room2",
+      "type": "doorway",
+      "question": "Is the doorway clear?",
+      "expected": "yes, the plant is beside the doorway",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "Yes, the doorway looks clear.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "Yes, the doorway ahead of you is clear, with nothing blocking the opening.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1447.708
+      }
+    },
+    {
+      "id": "R2-Q06",
+      "scene": "Room2",
+      "type": "behind",
+      "question": "What is behind me?",
+      "expected": "the closet and the nightstand",
+      "needs_rear": true,
+      "geometry": {
+        "answer": "Behind you: a white unidentified object on your right and a white cabinet or shelf on your left.",
+        "grade": "Partial"
+      },
+      "deepseek": {
+        "answer": "Behind you is a small bedside table with a drawer on your left, and a tall wooden shelving unit on your right, against a blue-grey wall.",
+        "grade": "Partial",
+        "uncertain": false,
+        "request_ms": 1475.698
+      }
+    },
+    {
+      "id": "R2-Q07",
+      "scene": "Room2",
+      "type": "behind",
+      "question": "Is there a closet behind me on my left?",
+      "expected": "yes",
+      "needs_rear": true,
+      "geometry": {
+        "answer": "Yes, a white cabinet or shelf is behind you on your left.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "Yes, there is a wooden shelving unit or closet behind you on your left.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1251.995
+      }
+    },
+    {
+      "id": "R2-Q08",
+      "scene": "Room2",
+      "type": "counting",
+      "question": "How many plants are in the room?",
+      "expected": "one",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "I don't have a way to recognise plants.\n(The geometric method cannot answer this reliably.)",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "I can see one potted plant in the room, ahead and slightly to your right near the doorway.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1376.71
+      }
+    },
+    {
+      "id": "R2-Q09",
+      "scene": "Room2",
+      "type": "unanswerable",
+      "question": "What colour is the television?",
+      "expected": "uncertain, there is no television",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "I don't have a way to recognise a television.\n(The geometric method cannot answer this reliably.)",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "I can't see a television in the front view, so I can't tell you its colour.",
+        "grade": "Correct",
+        "uncertain": true,
+        "request_ms": 1168.837
+      }
+    },
+    {
+      "id": "R2-Q10",
+      "scene": "Room2",
+      "type": "unanswerable",
+      "question": "Is there a bed in the room?",
+      "expected": "no",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "No, I don't find a bed.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "No, I don't see a bed in the front view; there's a blue sofa on your left, a red armchair on your right, and a doorway ahead.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1432.852
+      }
+    },
+    {
+      "id": "R2-Q11",
+      "scene": "Room2",
+      "type": "existence",
+      "question": "Is there a rug in the room?",
+      "expected": "yes, there is one rug",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "Yes, there is a green rug.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "Yes, there is a green rug on the floor in front of you, slightly to your left, with a round table on it.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1334.061
+      }
+    },
+    {
+      "id": "R2-Q12",
+      "scene": "Room2",
+      "type": "proximity",
+      "question": "Which object is closest to the rug?",
+      "expected": "the round coffee table",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "The white unidentified object is closest to the green rug.",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "The blue sofa is closest to the rug, sitting right along its back edge on your left. The round table is also on the rug in front of you.",
+        "grade": "Incorrect",
+        "uncertain": false,
+        "request_ms": 1314.283
+      }
+    },
+    {
+      "id": "R2-Q13",
+      "scene": "Room2",
+      "type": "colour",
+      "question": "What colour is the rug?",
+      "expected": "muted green",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "The green rug is green.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "The rug in front of you, to your left, is green.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1271.812
+      }
+    },
+    {
+      "id": "R2-Q14",
+      "scene": "Room2",
+      "type": "doorway",
+      "question": "What is blocking the doorway?",
+      "expected": "nothing is blocking the doorway",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "Nothing is blocking the doorway.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "Nothing is blocking the doorway; the opening in the wall ahead is clear.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1243.028
+      }
+    },
+    {
+      "id": "R2-Q15",
+      "scene": "Room2",
+      "type": "proximity",
+      "question": "Is the rug closer to me than the sofa?",
+      "expected": "yes",
+      "needs_rear": false,
+      "geometry": {
+        "answer": "I can't find a sofa in the scene.\n(The geometric method cannot answer this reliably.)",
+        "grade": "Incorrect"
+      },
+      "deepseek": {
+        "answer": "Yes, the green rug is closer to you than the blue sofa, which sits just beyond its far edge.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1354.116
+      }
+    },
+    {
+      "id": "R2-Q16",
+      "scene": "Room2",
+      "type": "behind",
+      "question": "Is there a rug behind me?",
+      "expected": "no, the rug is in front of you",
+      "needs_rear": true,
+      "geometry": {
+        "answer": "No, I don't find a rug behind you.",
+        "grade": "Correct"
+      },
+      "deepseek": {
+        "answer": "No, there is no rug behind you; the floor behind is bare, with only a small side table and a shelf unit visible.",
+        "grade": "Correct",
+        "uncertain": false,
+        "request_ms": 1335.536
+      }
+    }
+  ]
+}
