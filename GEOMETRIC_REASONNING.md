@@ -67,3 +67,7 @@ Once individual objects are labeled, you can build a scene graph by querying spa
 
 ### AR / Spatial Mesh Usage: 
 If working with continuous room scans (such as AR Foundation ARMeshManager or Meta XR MRUK), run connected-component clustering or plane-subtraction first to remove the floor and walls so each piece of furniture is passed into AnalyzeGeometry() as an isolated mesh chunk.
+
+## 4. Evaluation in revised Room2
+
+The [revised scene](docs/room2/Room2-overview.jpg) was evaluated with the same 16 questions for Geometry and DeepSeek. Geometry gave 8 fully correct, 1 partial and 7 incorrect answers. It identified the green rug and the clear doorway. In Q06 it identified the cabinet but could not name the bedside table. In Q12 it returned an unidentified object for the object closest to the rug. The [paired results](TalkToTheRoom/Results/room2-revised-2026-11-25/results.json) include both methods' replies and the layout reference answers.

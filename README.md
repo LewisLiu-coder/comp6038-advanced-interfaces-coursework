@@ -1,8 +1,14 @@
 # Talk to the Room
 
-COMP6038 Advanced Interfaces group project. The planned application compares multimodal LLM scene understanding with object detection and geometric reasoning for spatial questions.
+COMP6038 Advanced Interfaces group project. The prototype compares DeepSeek's image-based answers with Geometry answers from Unity scene meshes.
 
 Talk to the Room is a Unity project for Apple Vision Pro. The visionOS build opens Room2, a virtual room with a spatial question panel. The project supports native Xcode builds and live Room2 previews with Unity Play to Device.
+
+### Revised Room2
+
+![Overview of the revised Room2 scene](docs/room2/Room2-overview.jpg)
+
+The revised layout is used for the 16-question DeepSeek and Geometry comparison on 25 November 2026. The [front view](docs/room2/Room2-front.jpg) and [rear view](docs/room2/Room2-rear.jpg) show the scene as it appears in Unity. The [evaluation files](TalkToTheRoom/Results/README.md) include the exact model inputs, reference answers, actual replies and grades.
 
 ## 1. Install the tools
 
@@ -130,7 +136,7 @@ Both SDKs can be selected in Unity's **Player Settings > Other Settings > Config
 4. Select the Host in **Available Connections**, set **Connect on Play** to **Enabled**, then press **Play**. If discovery fails, use **Advanced Settings > Direct Connection** with the IP and port shown by the Host. For a Host running in the simulator on the same Mac, use `127.0.0.1:9876`.
 5. Stop Play before switching workflows. Select **Xcode (Metal)** again before exporting the native build or committing shared XR settings. The selected Host and **Connect on Play** are local Unity preferences.
 
-The 3.3.1 Host was verified in the visionOS 27.2 simulator with Room2 and the question panel visible. Physical-headset streaming and interaction still need a test. DeepSeek voice input and spoken replies currently run in the macOS Unity Editor.
+On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. A test of this layout on the physical headset is still pending. DeepSeek voice input and spoken replies run in the macOS Unity Editor.
 
 ## Troubleshooting
 

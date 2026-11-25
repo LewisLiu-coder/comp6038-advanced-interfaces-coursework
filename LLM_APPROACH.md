@@ -1,16 +1,16 @@
 # LLM approach (Approach 1): status and how to run it
 
-Author: Luke Byca. Last updated: 16 Nov 2026.
+Initial draft: Luke Byca, 16 November 2026. Revised Room2 evaluation: 25 November 2026.
 Project: COMP6038 Advanced Interfaces, option 2 "Talk to the Room".
 
-This file records what has been built for the multimodal LLM approach, how to run it, what is still to do, and what the rest of the group needs to decide. Numbers below are preliminary. Final results will be added after the full run.
+This guide describes the image-based question workflow, the original evaluation and the revised Room2 comparison.
 
 ## 1. What it does
 
 1. Two virtual cameras (front and rear) are mounted on a `User` object inside a Unity scene.
 2. `SceneCapture` renders each camera to an image (JPEG).
-3. `SpatialLlmClient` sends the question and the image(s) to the Google Gemini API (`generateContent`) with a system prompt asking for a JSON answer: `{answer, objects, uncertain}`.
-4. `ExperimentRunner` reads the questions from `questions.json`, runs them, and appends one row per run to `Results/llm_results.csv` (answer, uncertainty flag, latency, token counts, success/error).
+3. `SpatialLlmClient` sends the question and images to the configured provider, DeepSeek or Gemini, and requests a JSON answer with `answer`, `objects` and `uncertain`.
+4. `ExperimentRunner` reads `questions.json` and writes the replies and request timings to the provider's CSV log.
 
 Left and right are always from the user's point of view, facing the direction of the front camera. Questions marked `needs_rear` also send the rear image.
 
@@ -19,13 +19,12 @@ Left and right are always from the user's point of view, facing the direction of
 | File | Purpose |
 |---|---|
 | `Assets/Scripts/SpatialLlmClient.cs` | Gemini and DeepSeek requests, retries, parsing |
-| `Assets/Scripts/SceneCapture.cs` | Renders cameras to JPEG (render request for URP, with fallback) |
+| `Assets/Scripts/SceneCapture.cs` | Renders front and rear JPEGs and hides display-only decor during question captures |
 | `Assets/Scripts/ExperimentRunner.cs` | Runs the questions, writes the CSV |
 | `Assets/StreamingAssets/questions.json` | The question set (see section 4) |
 | `Assets/Scenes/Room1.unity` | Primitive-object room (cube, sphere, cylinder) |
-| `Assets/Scenes/Room2.unity` | Furniture room (see section 4) |
-| `Results/llm_results.csv` | Results log (one row per request) |
-| `Results/images/` | The exact images sent to the model (`Room1_front.jpg`, etc.) |
+| `Assets/Scenes/Room2.unity` | [Revised furnished room](docs/room2/Room2-overview.jpg) |
+| [`Results/`](TalkToTheRoom/Results/README.md) | Dated evaluation files and original-layout records |
 
 ## 3. How to run it
 
@@ -49,7 +48,7 @@ DeepSeek experiment output is stored locally in the ignored `Results/DeepSeek/` 
 
 AI-use disclosure: OpenAI Codex assisted with the initial DeepSeek adapter, provider label, and local experiment configuration on 23 November 2026. See the [DeepSeek vision API documentation](https://api-docs.deepseek.com/guides/vision/).
 
-#### Verification on 23 November 2026
+#### Original-layout verification on 23 November 2026
 
 The macOS Unity Editor sent the Room2 front image and the question “What is to the right of the table?” through `SpatialLlmClient`. DeepSeek returned a structured answer identifying the red armchair.
 
@@ -70,16 +69,16 @@ Each method answered the same 16 questions once on the revised layout in the mac
 | Geometry | 8 | 1 | 7 |
 | DeepSeek | 14 | 1 | 1 |
 
-The [full test document](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) records the reference answers, actual replies and grades. The [case data](TalkToTheRoom/Results/room2-revised-2026-11-25/results.json) includes DeepSeek request timings. The [front](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_front.jpg) and [rear](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_rear.jpg) images are the exact inputs used for the revised run.
+The [scene overview](docs/room2/Room2-overview.jpg) shows the revised layout. The [full test document](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) records the reference answers, actual replies and grades. The [case data](TalkToTheRoom/Results/room2-revised-2026-11-25/results.json) includes DeepSeek request timings. The [front](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_front.jpg) and [rear](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_rear.jpg) images are the exact inputs used for the revised run.
 
 The release check covered Unity Editor text questions, front and rear image capture, local microphone capture, and send and cancel with synthetic speech. Play to Device streamed the revised Room2 and its working Geometry panel to the visionOS simulator. Physical-headset interaction was outside this check.
 
 ## 4. Test set
 
 - **Room1:** 17 questions (R1-Q01 to R1-Q17) covering relative position, proximity, behind-me (rear camera), doorway, counting, existence and unanswerable (objects that do not exist).
-- **Room2:** 10 questions (R2-Q01 to R2-Q10), same categories, in a furnished room (sofa, armchair, coffee table, chair, plant, closet, nightstand).
-- Every question has an `expected` answer written from the known scene layout (coordinates), not by eye.
-- Room2 uses the free asset pack "Cute Furniture FREE - Low Poly 3D Models Pack" (ithappy, Unity Asset Store, URP compatible). It is cartoon style, so object detection may behave differently on it than on real photos. The pack folder (`Assets/ithappy`) is **not** committed until the group agrees; import it yourself via Package Manager > My Assets and choose Skip for the post-processing dependency, so `Packages/manifest.json` is not changed.
+- **Revised Room2:** 16 questions (R2-Q01 to R2-Q16). Six cases were added to the original 10, including checks on the rug and the clear doorway. The [current question bank](TalkToTheRoom/Assets/StreamingAssets/questions.json) contains both rooms.
+- Each case has an `expected` answer based on the scene. The comparison uses horizontal centre-to-centre distance for proximity questions.
+- The scene uses ithappy's *Cute Furniture FREE - Low Poly 3D Models Pack*, included under `Assets/ithappy`. The green rug is part of the evaluation. The pictures, lamp, clock and books are visible in the scene preview and omitted from the question inputs.
 
 ## 5. Prompt versions
 
@@ -87,37 +86,29 @@ The release check covered Unity Editor text questions, front and rear image capt
 - **v2:** v1 plus this paragraph, added in the Inspector because serialised Inspector values override the script default:
   > Left and right must always be from the user's point of view while facing the direction of the front view image. In the front view image, objects on the left half are on the user's left. The rear view image is taken from the same position looking in the opposite direction, so it is mirrored: an object on the left side of the rear view image is on the user's RIGHT, and an object on the right side of the rear view image is on the user's LEFT.
 - Why v2: in a pilot run (9 Nov) a "what is behind me?" answer reversed left and right. v2 is confirmed active in the 16 Nov run (prompt size 1350 tokens vs 1246 for v1).
-- Old v1 results are kept in a separate file (`llm_results_2026-11-16_promptv1.csv`) and are not mixed with v2 results.
+- The [original v1 log](TalkToTheRoom/Results/llm_results_promptsv1.csv) records questions run with the first prompt.
 
-## 6. Preliminary observations (not final results)
+## 6. Observations from the original Gemini runs
 
 - Image capture initially produced flat cyan images; fixed in `SceneCapture` (render request, sRGB render texture). Images now match the Game view.
-- Gemini free tier allows **20 requests per day per model**, so the full set cannot be run in one day.
+- The daily request limit interrupted the original Gemini tests.
 - Error 503 ("high demand") is temporary and is retried; 429 means the daily quota is used up.
 - Response times varied a lot: about 2-5 s in the 9 Nov pilot, but 70-110 s in the 16 Nov v1 run.
 - Answers to the same question varied between runs in v1 (one rear-view question gave opposite left/right answers on two runs). This is why repeats matter.
 - The model correctly said it could not see a sofa when asked about one (the unanswerable category).
 
-## 7. Status
+## 7. Current status
 
 | Item | Status |
 |---|---|
-| Room1, cameras, capture | Done |
-| Gemini client, runner, question set | Done |
-| Room2 (furniture) and its 10 questions | Built, not yet run against the API |
-| Left/right prompt fix (v2) | In place, confirmed active |
-| Full Room1 run on v2 (17 questions) | In progress (daily quota) |
-| Room2 run (10 questions) | Not started |
-| Repeats (3 per question) | Not started |
-| Scoring (Correct?, error type, accuracy per category, median latency, uncertainty handling) | Not started |
-| Run on Apple Vision Pro | **Not tested** (see section 8) |
+| Original-layout DeepSeek evaluation | 27 answers scored across Room1 and the original Room2 |
+| Revised Room2 comparison | 16 answers scored per method in the macOS Unity Editor |
+| Play to Device | Revised Room2 and a Geometry answer verified in the visionOS simulator |
+| Physical Vision Pro | Revised layout still needs a headset check |
 
-## 8. Not done / needs a decision
+## 8. Follow-up tests
 
-1. **Vision Pro build.** Everything so far has only run in the Unity editor. For a headset build someone with a Mac and Xcode needs to: change API key handling (a key inside a build can be extracted, so use a throwaway key or a small proxy), write results to `Application.persistentDataPath`, keep Run On Start off, make the cameras follow the headset, and add speech in/out if a live demo is wanted.
-2. **Approach 2 (object detection + geometry)** must run the same scenes and the same questions for a fair comparison. Please run YOLO on `Results/images/Room2_front.jpg` to check it detects the furniture.
-3. **Quota plan for repeats:** use teammates' keys with the same model, spread runs over several days, or accept one run per question and say so in the report.
-4. **Which furniture pack to use** (see section 4), and whether large packs go in Git LFS.
+Repeat the revised Room2 questions to measure answer variation. Q06 is a useful check for rear-view left and right. For Q12, specify centre-to-centre distance in the question when testing that rule.
 
 ## 9. AI-use disclosure
 
