@@ -7,3 +7,7 @@ The [16-question comparison](room2-revised-2026-11-25/Room2_Layout_Test_Results.
 ## Original layouts
 
 The [23 November DeepSeek results](deepseek_results_2026-11-23.csv) cover 17 questions in Room1 and 10 questions in the original Room2. The [original Room2 front](images/Room2_front.jpg) and [rear](images/Room2_rear.jpg) images are part of that record. The older Gemini runs are in [the recorded logs](llm_results.csv), [the 21 November log](llm_results_21-11-2026.csv) and [the first-prompt log](llm_results_promptsv1.csv).
+
+## Room2 user testing
+
+The [user testing record](user-testing/README.md) provides the session fields, four tasks and questionnaire summary for the Room2 voice evaluation.
