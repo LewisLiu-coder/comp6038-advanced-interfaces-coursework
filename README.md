@@ -136,7 +136,7 @@ Both SDKs can be selected in Unity's **Player Settings > Other Settings > Config
 4. Select the Host in **Available Connections**, set **Connect on Play** to **Enabled**, then press **Play**. If discovery fails, use **Advanced Settings > Direct Connection** with the IP and port shown by the Host. For a Host running in the simulator on the same Mac, use `127.0.0.1:9876`.
 5. Stop Play before switching workflows. Select **Xcode (Metal)** again before exporting the native build or committing shared XR settings. The selected Host and **Connect on Play** are local Unity preferences.
 
-On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also tested the full Room2 question set on a physical Apple Vision Pro. DeepSeek voice input and spoken replies run in the macOS Unity Editor.
+On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also tested the full Room2 question set on a physical Apple Vision Pro and verified the voice workflow from asking a question aloud to hearing the spoken answer. DeepSeek voice input and spoken replies run in the macOS Unity Editor.
 
 ## Troubleshooting
 
