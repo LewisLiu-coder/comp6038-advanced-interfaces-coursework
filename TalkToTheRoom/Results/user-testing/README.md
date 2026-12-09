@@ -11,8 +11,13 @@ This test examined how users started, sent and cancelled spoken questions and un
 | Device | Apple Vision Pro |
 | Session length | About five minutes per participant |
 | Voice interaction | Spoken question, readback, Send or Cancel, spoken answer |
-| Build details | Tested commit, build mode and answer backend unconfirmed |
+| Run mode | Unity Editor **Play to Device** streamed Room2 to **Play to Device Host** on Apple Vision Pro using RealityKit with PolySpatial. |
+| Answer backends | Both **DeepSeek** (cloud spatial answers) and **Geometry** (local mesh-based spatial answers) were exercised. |
+| Tracked source baseline | [`a5322cc`](https://github.com/LewisLiu-coder/comp6038-advanced-interfaces-coursework/commit/a5322cc4fbe057b6acf397a89cad5e9828361827) |
+| Project versions | Unity 6000.6.2f1, PolySpatial and Apple visionOS XR Plugin 3.3.1 |
 | Questionnaire responses | 5 |
+
+The [live preview setup](../../../README.md#live-preview-from-unity) describes the headset workflow. The source baseline identifies the tracked Unity project in the development checkout. The December evaluation commits refer to the same tracked Unity project files, and the live preview used local Play to Device settings.
 
 ## Seated tasks
 
@@ -50,6 +55,6 @@ Four respondents answered the question about difficult steps. Three answered the
 
 ## Limits of the evaluation
 
-The five responses describe perceived usability in a short, seated test in one room. Task-level completion and retry counts are unavailable. A follow-up can record those outcomes alongside the questionnaire and record the exact build and answer mode.
+The five responses describe perceived usability in a short, seated test in one room. Task-level completion and retry counts are unavailable. A follow-up can log the active source revision and record task outcomes for each answer mode alongside the questionnaire.
 
 This page presents aggregate ratings and feedback themes. Keep raw responses and participant-level records in restricted project storage.
