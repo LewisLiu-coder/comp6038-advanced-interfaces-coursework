@@ -1,52 +1,55 @@
-# Room2 user testing
+# Room2 voice usability test
+
+This test examined how users started, sent and cancelled spoken questions and understood the replies on Apple Vision Pro. The [16-question benchmark](../README.md#revised-room2-on-25-november-2026) reports spatial answer accuracy.
 
 ## Session details
 
 | Field | Record |
 | --- | --- |
-| Session date | 7 December 2026 |
-| Room2 scene or layout version | Pending |
-| Tested code commit | Pending |
-| Device and Unity or build environment | Apple Vision Pro |
-| Time per session | About five minutes |
-| Answer mode and voice input/output setup | Pending |
-| Participant group | Pending |
+| Date | 7 December 2026 |
+| Scene | [Room2](../../Assets/Scenes/Room2.unity) |
+| Device | Apple Vision Pro |
+| Session length | About five minutes per participant |
+| Voice interaction | Spoken question, readback, Send or Cancel, spoken answer |
+| Build details | Tested commit, build mode and answer backend unconfirmed |
 | Questionnaire responses | 5 |
 
-## Tasks and observed outcomes
+## Seated tasks
 
-Task outcome counts await observer records. Use the same prompts with participants seated. Record the outcome of each task and note any retries or facilitator help. Enter the number of participants in each outcome column. Attempted is the sum of unassisted, with help, and not completed.
+| Task | What it tested |
+| --- | --- |
+| Ask where the blue sofa is, listen to the recognised question, then send it. | Starting a spoken question, checking the readback and confirming the request. |
+| Ask whether the doorway is clear while remaining seated. | Receiving and understanding the spoken answer. |
+| Start another spoken question and cancel it at confirmation. | Cancelling the request and recognising the cancellation state. |
+| Ask what colour the television is. | Recognising uncertainty when the television is absent. |
 
-| Task | What to observe | Attempted | Unassisted | With help | Not completed | Not attempted |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ask where the blue sofa is, listen to the recognised question, then send it. | The participant hears the readback and sends the question. Note whether the readback matches what they said. | | | | | |
-| Ask whether the doorway is clear and stay seated while listening. | The participant receives and listens to the spoken answer while seated. | | | | | |
-| Start another spoken question and cancel at the confirmation step. | The prototype shows the cancellation state and gives no spatial answer. | | | | | |
-| Ask what colour the television is and notice how the system responds. | After the reply, ask what it meant to the participant. Note whether the system expressed uncertainty and how the participant interpreted it. | | | | | |
+## Questionnaire results
 
-## Questionnaire ratings
+The six rating items used a 1–5 scale with an N/A option. The final column counts ratings of 4 or 5 out of valid ratings. N/A and skipped answers are excluded from that denominator.
 
-The table shows self-reported ratings from five questionnaire responses. The valid rating count for each item is the sum of ratings 1–5. N/A and skipped items are shown separately.
-
-| Questionnaire statement | 1 | 2 | 3 | 4 | 5 | N/A | Skipped | Valid rating count |
+| Questionnaire statement | 1 | 2 | 3 | 4 | 5 | N/A | Skipped | Rated 4 or 5 / valid |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| It was easy to start a spoken question. | 0 | 0 | 0 | 2 | 3 | 0 | 0 | 5 |
-| I could tell whether the system heard my question correctly. | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 5 |
-| I could tell when my question had been sent. | 0 | 1 | 1 | 3 | 0 | 0 | 0 | 5 |
-| I could tell when my question had been cancelled. | 1 | 0 | 2 | 1 | 1 | 0 | 0 | 5 |
-| The spoken answers were easy to understand | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 5 |
-| I could tell when the system was unsure. | 0 | 0 | 0 | 2 | 2 | 1 | 0 | 4 |
+| It was easy to start a spoken question. | 0 | 0 | 0 | 2 | 3 | 0 | 0 | 5/5 |
+| I could tell whether the system heard my question correctly. | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 5/5 |
+| I could tell when my question had been sent. | 0 | 1 | 1 | 3 | 0 | 0 | 0 | 3/5 |
+| I could tell when my question had been cancelled. | 1 | 0 | 2 | 1 | 1 | 0 | 0 | 2/5 |
+| The spoken answers were easy to understand | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 5/5 |
+| I could tell when the system was unsure. | 0 | 0 | 0 | 2 | 2 | 1 | 0 | 4/4 |
 
-All five respondents rated starting a spoken question, checking recognition and understanding the spoken answers at 4 or 5. Three rated their ability to tell when a question was sent at 4 or 5, and two did so for cancellation. All four valid ratings on recognising uncertainty were 4 or 5, with one N/A.
+**Cancellation was the least clear step.** Two of five respondents rated it 4 or 5, compared with three of five for sending. All five rated starting a spoken question, checking recognition and understanding the spoken answer 4 or 5. Four respondents gave a valid rating for recognising uncertainty, and all four rated it 4 or 5.
 
-## Findings and follow-up
+## Feedback and follow-up
 
-Four respondents answered the question about difficult steps, and three answered the question about what they would change.
+Four respondents answered the question about difficult steps. Three answered the question about what they would change.
 
-| Feedback theme | What participants described | Suggested follow-up |
+| Theme | Feedback | Follow-up |
 | --- | --- | --- |
 | Voice confirmation | Difficulty issuing the spoken Send or Cancel commands after asking a question. | Test clearer listening cues and spoken feedback for sending and cancellation. |
 | Starting voice input and gesture response | Difficulty selecting the voice-start button, slow gesture response and requests for more ways to start voice input. | Try an alternative way to start voice input and check gesture responsiveness. |
 | On-screen output | A request to reduce visual clutter from the output box. | Test a smaller output panel while keeping the answer easy to find. |
 
-Keep raw questionnaire responses, participant-level notes and recordings in restricted project storage. Publish only aggregate counts and themes with identifying details removed.
+## Limits of the evaluation
+
+The five responses describe perceived usability in a short, seated test in one room. Task-level completion and retry counts are unavailable. A follow-up can record those outcomes alongside the questionnaire and record the exact build and answer mode.
+
+This page presents aggregate ratings and feedback themes. Keep raw responses and participant-level records in restricted project storage.
