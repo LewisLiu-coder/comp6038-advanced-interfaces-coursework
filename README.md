@@ -10,7 +10,7 @@ Talk to the Room is a Unity project for Apple Vision Pro. The visionOS build ope
 
 The revised layout was used for the 16-question comparison in the Unity Editor on 25 November 2026. DeepSeek answered 14 of 16 questions fully correctly and Geometry answered 8 of 16. The [evaluation files](TalkToTheRoom/Results/README.md) include the images, reference answers, replies and grades. The [front view](docs/room2/Room2-front.jpg) and [rear view](docs/room2/Room2-rear.jpg) show the scene in Unity.
 
-The separate [voice usability evaluation](TalkToTheRoom/Results/user-testing/README.md) ran on Apple Vision Pro on 7 December 2026.
+The separate [voice usability evaluation](TalkToTheRoom/Results/user-testing/README.md) ran on Apple Vision Pro through Unity Play to Device on 7 December 2026. The [evaluation index](TalkToTheRoom/Results/README.md) also links to the three-run DeepSeek worksheet results.
 
 ## 1. Install the tools
 
@@ -70,8 +70,8 @@ Add this existing project rather than creating another project from a template. 
 1. Open **File > Build Profiles**. For a desktop check, use a **Windows** desktop profile on Windows or a **macOS** desktop profile on Mac. If one is not listed, select **Add Build Profile**, choose your desktop platform, add the profile, and select **Switch Profile**. Allow any asset reimport to finish.
 2. In Unity's Project window, open **Assets > Scenes > Room2**.
 3. Open **Window > General > Console** and check for red errors after import completes.
-4. Press **Play**, confirm that Play mode starts and the Game view renders, then press Play again to stop.
-5. Check GitHub Desktop and inspect any changes before committing. A new build profile can create a profile asset and `.meta` files; review those separately from changes to scenes, packages, or shared settings.
+4. For an interactive check, clear **Run On Start** on the scene's **Experiment** object before pressing **Play**. In the question panel, select **Geometry**, type a question and select **Ask**.
+5. Press Play again to stop. Check GitHub Desktop and inspect any changes before committing. A new build profile can create a profile asset and `.meta` files; review those separately from changes to scenes, packages, or shared settings.
 
 Room2 contains the furnished scene and spatial question panel. This desktop check covers scene loading and script compilation. Use a headset or simulator to check visionOS rendering and head tracking.
 
@@ -136,7 +136,7 @@ Both SDKs can be selected in Unity's **Player Settings > Other Settings > Config
 4. Select the Host in **Available Connections**, set **Connect on Play** to **Enabled**, then press **Play**. If discovery fails, use **Advanced Settings > Direct Connection** with the IP and port shown by the Host. For a Host running in the simulator on the same Mac, use `127.0.0.1:9876`.
 5. Stop Play before switching workflows. Select **Xcode (Metal)** again before exporting the native build or committing shared XR settings. The selected Host and **Connect on Play** are local Unity preferences.
 
-On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also checked the full Room2 question set on a physical Apple Vision Pro. The [7 December headset sessions](TalkToTheRoom/Results/user-testing/README.md) evaluated the Room2 voice controls on a physical Apple Vision Pro. See the [DeepSeek setup](LLM_APPROACH.md) for model configuration and Editor experiments.
+On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also checked the full Room2 question set on a physical Apple Vision Pro. In the [7 December headset sessions](TalkToTheRoom/Results/user-testing/README.md), Unity streamed Room2 to the headset through Play to Device and both answer modes were exercised. Configure [DeepSeek in the Mac Editor](LLM_APPROACH.md#3-how-to-run-it) to enable the shared voice controls.
 
 ## Troubleshooting
 

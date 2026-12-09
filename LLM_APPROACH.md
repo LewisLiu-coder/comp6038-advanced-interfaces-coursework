@@ -3,7 +3,7 @@
 Initial draft: Luke Byca, 16 November 2026. Revised Room2 evaluation: 25 November 2026.
 Project: COMP6038 Advanced Interfaces, option 2 "Talk to the Room".
 
-This guide describes the image-based question workflow, the original evaluation and the revised Room2 comparison.
+This guide covers the image-based question workflow, the Unity Editor benchmarks and the Room2 voice preview on Apple Vision Pro.
 
 ## 1. What it does
 
@@ -28,25 +28,26 @@ Left and right are always from the user's point of view, facing the direction of
 
 ## 3. How to run it
 
-1. Pull the latest `main`. Open `TalkToTheRoom` in Unity 6000.6.2f1.
-2. Create a file called `api_key.txt` next to the `Assets` folder containing your own Gemini API key (or set the `GEMINI_API_KEY` environment variable). **Never commit a key.** `api_key.txt` is in `.gitignore`. Check GitHub Desktop's Changes list before every commit.
-3. Open a scene (`Room1` or `Room2`). Click the `Experiment` object and check:
-   - Spatial Llm Client: **Model** is set. Timeout Seconds 180, Max Retries 1.
-   - Experiment Runner: Repeats Per Question, Delay Between Requests (6 s), **Only Question Ids** (comma-separated, no spaces, empty = all questions for that scene).
-   - **Run On Start** is ticked only while you actually want a run. Untick it again before committing.
-4. Press Play. Results append to `Results/llm_results.csv`. Only questions whose `scene` matches the open scene are run.
+Open `TalkToTheRoom` in Unity 6000.6.2f1 and load Room1 or Room2.
 
-Settings (such as Only Question Ids) are stored per scene, so each scene's `Experiment` object has its own copy.
+### Choose the provider
 
-### DeepSeek on a local development machine
+- **DeepSeek:** Set `DEEPSEEK_API_KEY` for the process that launches the Unity Editor, or save your key on one line in `~/.config/talk-to-the-room/deepseek_api_key`. Restart the Editor after changing its environment. Unity selects DeepSeek on entering Play mode when it finds this configuration. The client requests `deepseek-flash`.
+- **Gemini:** With no DeepSeek configuration, set a compatible image-input model on the scene's **Spatial Llm Client**. Set `GEMINI_API_KEY` or put your key in `TalkToTheRoom/api_key.txt`. The project ignores that file.
 
-The Unity Editor uses `deepseek-flash` when you set `DEEPSEEK_API_KEY` for the editor process or save your DeepSeek key on one line in `~/.config/talk-to-the-room/deepseek_api_key`. The path is relative to your home directory and outside the Git repository. Unity checks the provider on entry to Play mode. With neither credential source set, the existing Gemini configuration is used.
+Keep credentials out of Git. See the [DeepSeek vision API documentation](https://api-docs.deepseek.com/guides/vision/) for the image input format.
 
-For a one-question check, open `Room1`, press Play and use **Ask the room (DeepSeek)**. In DeepSeek mode, the experiment does not start when you enter Play mode. To run the question set, select the **Experiment** object, set **Only Question Ids** and **Repeats Per Question**, and use **Run experiment now (Play mode only)** in the **Experiment Runner** component menu. Start with one question and one repeat to check the request.
+### Interactive and repeat runs
 
-DeepSeek experiment output is stored locally in the ignored `Results/DeepSeek/` directory. It includes the CSV and the exact images. Keep the model name with any results shared for comparison. The DeepSeek credential lookup is enabled in the Unity Editor only.
+- For a single question, clear **Run On Start** on the scene's **Experiment** object before entering Play mode. In the **Ask the room** panel, choose **DeepSeek**, **Gemini** or **Geometry** as available, type a question and select **Ask**.
+- For a model benchmark, set **Repeats Per Question** and **Only Question Ids** on **Experiment Runner**, then choose **Run experiment now (Play mode only)** from the component menu. An empty ID filter runs the questions for the open scene. **Run On Start** applies to Gemini. Start with one question and one repeat to check the setup.
+- Gemini writes to `TalkToTheRoom/Results/llm_results.csv`. DeepSeek writes to `TalkToTheRoom/Results/DeepSeek/llm_results.csv` and saves the captured inputs in that folder's `images/` subfolder. The DeepSeek output directory is ignored by Git.
 
-AI-use disclosure: OpenAI Codex assisted with the initial DeepSeek adapter, provider label, and local experiment configuration on 23 November 2026. See the [DeepSeek vision API documentation](https://api-docs.deepseek.com/guides/vision/).
+### Voice preview on Apple Vision Pro
+
+Use the [Play to Device workflow](README.md#live-preview-from-unity) from the macOS Unity Editor. DeepSeek configuration enables microphone transcription for both answer modes. The **Geometry** mode resolves the spatial question from Unity meshes. The **DeepSeek** mode sends the question and Unity-rendered room images for a model answer. The macOS Editor provides the spoken readback and reply.
+
+AI-use disclosure: OpenAI Codex assisted with the initial DeepSeek adapter, provider label, and local experiment configuration on 23 November 2026.
 
 #### Original-layout verification on 23 November 2026
 
@@ -71,7 +72,11 @@ Each method answered the same 16 questions once on the revised layout in the mac
 
 The [scene overview](docs/room2/Room2-overview.jpg) shows the revised layout. The [full test document](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) records the reference answers, actual replies and grades. The [case data](TalkToTheRoom/Results/room2-revised-2026-11-25/results.json) includes DeepSeek request timings. The [front](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_front.jpg) and [rear](TalkToTheRoom/Results/room2-revised-2026-11-25/Room2_rear.jpg) images are the exact inputs used for the revised run.
 
-The release check covered Unity Editor text questions, front and rear image capture, local microphone capture, and send and cancel with synthetic speech. Play to Device streamed the revised Room2 and its working Geometry panel to the visionOS simulator. Physical-headset interaction was outside this check.
+The November release check covered Unity Editor text questions, front and rear image capture, local microphone capture, and send and cancel with synthetic speech. Play to Device showed the revised Room2 and Geometry panel in the visionOS simulator. The subsequent [7 December voice evaluation](TalkToTheRoom/Results/user-testing/README.md) used a physical Apple Vision Pro through Play to Device.
+
+#### Three-run DeepSeek worksheet evaluation
+
+The [worksheet results](TalkToTheRoom/Results/user-testing/Room2%20DeepSeek%20Three%20Run%20Results.docx) record three runs on a separate 16-question set. The fully correct counts were 14, 12 and 12, giving a mean accuracy of 79.17%. The rear image was used for worksheet Q03 and Q09–Q15. The paired comparison above uses its own case IDs and rear-view flags.
 
 ## 4. Test set
 
@@ -103,8 +108,9 @@ The release check covered Unity Editor text questions, front and rear image capt
 |---|---|
 | Original-layout DeepSeek evaluation | 27 answers scored across Room1 and the original Room2 |
 | Revised Room2 comparison | 16 answers scored per method in the macOS Unity Editor |
-| Play to Device | Revised Room2 and a Geometry answer verified in the visionOS simulator |
-| Physical Vision Pro | Revised layout still needs a headset check |
+| Three-run worksheet evaluation | DeepSeek answered 16 worksheet questions per run in the macOS Unity Editor |
+| Play to Device | Revised Room2 verified in the visionOS simulator |
+| Physical Vision Pro | 7 December voice usability sessions used Play to Device and both answer modes |
 
 ## 8. Follow-up tests
 
