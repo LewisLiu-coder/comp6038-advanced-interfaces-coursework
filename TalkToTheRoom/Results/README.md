@@ -2,7 +2,7 @@
 
 ## Revised Room2 on 25 November 2026
 
-The [16-question comparison](room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) records the DeepSeek and Geometry results for the revised layout. The [case data](room2-revised-2026-11-25/results.json) contains each reference answer, reply, grade and DeepSeek request time. The [front](room2-revised-2026-11-25/Room2_front.jpg) and [rear](room2-revised-2026-11-25/Room2_rear.jpg) JPEGs are the exact images used for this run. The [Unity scene overview](../../docs/room2/Room2-overview.jpg) also shows the display-only decorations.
+The [16-question comparison](room2-revised-2026-11-25/Room2_Layout_Test_Results.docx) ran once per method in the Unity Editor on the revised layout. DeepSeek scored 14 fully correct, 1 partial and 1 incorrect. Geometry scored 8 fully correct, 1 partial and 7 incorrect. The [case data](room2-revised-2026-11-25/results.json) contains each reference answer, reply, grade and DeepSeek request time. The [front](room2-revised-2026-11-25/Room2_front.jpg) and [rear](room2-revised-2026-11-25/Room2_rear.jpg) JPEGs are the exact images used for this run. The [Unity scene overview](../../docs/room2/Room2-overview.jpg) also shows the display-only decorations.
 
 ## Original layouts
 

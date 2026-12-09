@@ -8,7 +8,9 @@ Talk to the Room is a Unity project for Apple Vision Pro. The visionOS build ope
 
 ![Overview of the revised Room2 scene](docs/room2/Room2-overview.jpg)
 
-The revised layout is used for the 16-question DeepSeek and Geometry comparison on 25 November 2026. The [front view](docs/room2/Room2-front.jpg) and [rear view](docs/room2/Room2-rear.jpg) show the scene as it appears in Unity. The [evaluation files](TalkToTheRoom/Results/README.md) include the exact model inputs, reference answers, actual replies and grades.
+The revised layout was used for the 16-question comparison in the Unity Editor on 25 November 2026. DeepSeek answered 14 of 16 questions fully correctly and Geometry answered 8 of 16. The [evaluation files](TalkToTheRoom/Results/README.md) include the images, reference answers, replies and grades. The [front view](docs/room2/Room2-front.jpg) and [rear view](docs/room2/Room2-rear.jpg) show the scene in Unity.
+
+The separate [voice usability evaluation](TalkToTheRoom/Results/user-testing/README.md) ran on Apple Vision Pro on 7 December 2026.
 
 ## 1. Install the tools
 
@@ -21,7 +23,7 @@ The revised layout is used for the 16-question DeepSeek and Geometry comparison 
 
 Install the exact Editor version through Unity Hub. If it is not listed, use the linked release page and choose its Unity Hub installation option. On Apple Silicon Macs, select the Apple Silicon Editor; on Windows, use the Windows Editor. Keep any additional software versions requested by the team consistent.
 
-For daily development, members can use Windows or macOS and run the scene inside the Editor. Use the school's approved Unity licence with the Pro permissions confirmed for this coursework. The visionOS immersive packages require an appropriate licence; report any activation or package-licence errors to the group. No Python environment, model download, or API key is needed for the starter-scene check.
+For daily development, members can use Windows or macOS and run the scene inside the Editor. Use the school's approved Unity licence with the Pro permissions confirmed for this coursework. The visionOS immersive packages require an appropriate licence; report any activation or package-licence errors to the group. The Room2 scene check runs in Unity without a Python environment, model download or API key.
 
 Yang's Apple Silicon Mac is the build and headset-testing machine. It has the Unity visionOS Build Support module, Xcode 27.2, and visionOS 27.2 SDK and Simulator runtime installed. Windows members can develop shared scenes, assets, UI, and ordinary C# logic; Xcode and the Apple visionOS Simulator run on the Mac. See [Unity's visionOS requirements](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/vision-os).
 
@@ -29,7 +31,7 @@ The project version is recorded in [ProjectVersion.txt](TalkToTheRoom/ProjectSet
 
 ## 2. Clone the shared repository
 
-1. Accept the repository invitation using your own GitHub account.
+1. Use your own GitHub account. Accept a collaborator invitation if you need to push changes.
 2. In GitHub Desktop, select **File > Clone Repository > URL**.
 3. Paste the repository URL below.
 4. Choose a local folder outside a cloud-synchronised folder such as OneDrive or iCloud Drive, then select **Clone**.
@@ -63,17 +65,15 @@ comp6038-advanced-interfaces-coursework/
 
 Add this existing project rather than creating another project from a template. Unity generates local folders such as `Library` and `Temp` automatically; they are excluded from Git. See [Unity's guide to adding projects from disk](https://docs.unity.com/en-us/hub/project-manage).
 
-## 4. Check that the starter scene runs
+## 4. Check Room2 in the Unity Editor
 
 1. Open **File > Build Profiles**. For a desktop check, use a **Windows** desktop profile on Windows or a **macOS** desktop profile on Mac. If one is not listed, select **Add Build Profile**, choose your desktop platform, add the profile, and select **Switch Profile**. Allow any asset reimport to finish.
-2. In Unity's Project window, open **Assets > Scenes > SampleScene**.
+2. In Unity's Project window, open **Assets > Scenes > Room2**.
 3. Open **Window > General > Console** and check for red errors after import completes.
 4. Press **Play**, confirm that Play mode starts and the Game view renders, then press Play again to stop.
 5. Check GitHub Desktop and inspect any changes before committing. A new build profile can create a profile asset and `.meta` files; review those separately from changes to scenes, packages, or shared settings.
 
-The scene is still the Universal 3D starter scene with XR preparation. It does not yet contain a furnished room or a question-answering interface. Ordinary desktop Play mode checks scene loading and compilation; it does not demonstrate Vision Pro head tracking. Keyboard/mouse camera controls have not been added yet.
-
-All members previously reported that the original starter scene opened and ran. **After pulling the new XR configuration, a Windows member must repeat this check** before the team treats the updated setup as verified on Windows. Report the operating system, Editor version, whether Play mode works, any Console errors, and unexpected changed files. Keep the shared XR packages installed; discuss package or shared-setting changes with the group.
+Room2 contains the furnished scene and spatial question panel. This desktop check covers scene loading and script compilation. Use a headset or simulator to check visionOS rendering and head tracking.
 
 ## 5. Set up the C# editor
 
@@ -136,7 +136,7 @@ Both SDKs can be selected in Unity's **Player Settings > Other Settings > Config
 4. Select the Host in **Available Connections**, set **Connect on Play** to **Enabled**, then press **Play**. If discovery fails, use **Advanced Settings > Direct Connection** with the IP and port shown by the Host. For a Host running in the simulator on the same Mac, use `127.0.0.1:9876`.
 5. Stop Play before switching workflows. Select **Xcode (Metal)** again before exporting the native build or committing shared XR settings. The selected Host and **Connect on Play** are local Unity preferences.
 
-On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also tested the full Room2 question set on a physical Apple Vision Pro and verified the voice workflow from asking a question aloud to hearing the spoken answer. DeepSeek voice input and spoken replies run in the macOS Unity Editor.
+On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a Geometry answer in the visionOS 27.2 simulator. The team also checked the full Room2 question set on a physical Apple Vision Pro. The [7 December headset sessions](TalkToTheRoom/Results/user-testing/README.md) evaluated the Room2 voice controls on a physical Apple Vision Pro. See the [DeepSeek setup](LLM_APPROACH.md) for model configuration and Editor experiments.
 
 ## Troubleshooting
 
@@ -154,4 +154,4 @@ On 25 November 2026, Play to Device Host 3.3.1 displayed the revised Room2 and a
 | Turning your head does not move the camera in desktop Play mode | The saved bindings need XR head-pose input. Verify tracking in the visionOS Simulator or on the headset. |
 | A Unity licence or XR-package entitlement error appears | Confirm the signed-in account and school-assigned licence, then contact the course's licence administrator if the error remains. |
 
-This guide covers the shared development environment and initial visionOS preparation. Backend, model, API, and deployment instructions will be extended as implementation and testing are completed.
+See [DeepSeek setup and evaluation](LLM_APPROACH.md) and [Geometry implementation and evaluation](GEOMETRIC_REASONNING.md) for the two answer methods.

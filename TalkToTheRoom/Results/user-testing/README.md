@@ -4,9 +4,11 @@
 
 | Field | Record |
 | --- | --- |
+| Session date | 7 December 2026 |
 | Room2 scene or layout version | Pending |
 | Tested code commit | Pending |
-| Device and Unity or build environment | Pending |
+| Device and Unity or build environment | Apple Vision Pro |
+| Time per session | About five minutes |
 | Answer mode and voice input/output setup | Pending |
 | Participant group | Pending |
 | Questionnaire responses | 5 |
